@@ -1,0 +1,4179 @@
+diff --git a/docs/public/openapi.json b/docs/public/openapi.json
+index 86a85ac..a2e2ec9 100644
+--- a/docs/public/openapi.json
++++ b/docs/public/openapi.json
+@@ -3192,6 +3192,11 @@
+             "example": 1,
+             "type": "integer"
+           },
++          "jsonDescription": {
++            "maxLength": 30,
++            "nullable": true,
++            "type": "string"
++          },
+           "lastTrafficResetTime": {
+             "description": "Last traffic reset timestamp",
+             "format": "int64",
+@@ -4760,6 +4765,12 @@
+             "example": true,
+             "type": "boolean"
+           },
++          "externalWeights": {
++            "additionalProperties": {
++              "type": "number"
++            },
++            "type": "object"
++          },
+           "id": {
+             "example": 1,
+             "type": "integer"
+@@ -4774,6 +4785,11 @@
+             },
+             "type": "array"
+           },
++          "jsonDescription": {
++            "maxLength": 30,
++            "nullable": true,
++            "type": "string"
++          },
+           "memberWeights": {
+             "additionalProperties": {
+               "type": "number"
+@@ -4781,6 +4797,12 @@
+             "description": "inboundId -> leastLoad weight; absent entries mean 1.0. Only meaningful\nwith Strategy \"leastLoad\" — xray ignores costs on every other strategy.",
+             "type": "object"
+           },
++          "outboundSubscriptionIds": {
++            "items": {
++              "type": "integer"
++            },
++            "type": "array"
++          },
+           "remark": {
+             "example": "auto-fastest",
+             "maxLength": 256,
+@@ -5377,6 +5399,7 @@
+                       "expiryTime": 0,
+                       "fallbackParent": null,
+                       "id": 1,
++                      "jsonDescription": null,
+                       "lastTrafficResetTime": 0,
+                       "listen": "",
+                       "nodeId": null,
+@@ -15436,12 +15459,17 @@
+                     {
+                       "createdAt": 1710000000000,
+                       "enabled": true,
++                      "externalWeights": {},
+                       "id": 1,
+                       "inboundIds": [
+                         1,
+                         3
+                       ],
++                      "jsonDescription": null,
+                       "memberWeights": {},
++                      "outboundSubscriptionIds": [
++                        0
++                      ],
+                       "remark": "auto-fastest",
+                       "sortOrder": 1,
+                       "strategy": "random",
+@@ -15458,7 +15486,7 @@
+         "tags": [
+           "Subscription Balancers"
+         ],
+-        "summary": "Create a subscription balancer. It appears in the JSON subscription of every client that sits on at least one selected inbound.",
++        "summary": "Create a subscription balancer. Select local inbounds, outbound subscriptions, or both. Subscription-only profiles go to every active client.",
+         "operationId": "post_panel_api_sub_balancers",
+         "requestBody": {
+           "required": true,
+@@ -15471,6 +15499,10 @@
+                     "type": "string",
+                     "description": "Display label, used as the config remarks (required)."
+                   },
++                  "jsonDescription": {
++                    "type": "string",
++                    "description": "Optional meta.serverDescription (up to 30 characters). Send an empty string to clear."
++                  },
+                   "strategy": {
+                     "type": "string",
+                     "default": "random",
+@@ -15481,7 +15513,18 @@
+                     "items": {
+                       "type": "integer"
+                     },
+-                    "description": "Repeated form keys selecting the member inbounds (required, at least one)."
++                    "description": "Repeated local member ids. Without local members, selected subscriptions are shared with all active clients."
++                  },
++                  "externalWeights": {
++                    "type": "object",
++                    "description": "JSON map of stable subscription node keys to positive leastLoad costs."
++                  },
++                  "outboundSubscriptionIds": {
++                    "type": "array",
++                    "items": {
++                      "type": "integer"
++                    },
++                    "description": "Repeat for each outbound subscription. Clients receive all nodes and credentials from the selected enabled sources. Omit to clear. To remove all members on update, also send enabled=false."
+                   },
+                   "memberWeights": {
+                     "type": "object",
+@@ -15498,8 +15541,7 @@
+                   }
+                 },
+                 "required": [
+-                  "remark",
+-                  "inboundIds"
++                  "remark"
+                 ]
+               },
+               "encoding": {
+@@ -15507,6 +15549,13 @@
+                   "style": "form",
+                   "explode": true
+                 },
++                "externalWeights": {
++                  "contentType": "application/json"
++                },
++                "outboundSubscriptionIds": {
++                  "style": "form",
++                  "explode": true
++                },
+                 "memberWeights": {
+                   "contentType": "application/json"
+                 }
+@@ -15538,12 +15587,17 @@
+                   "obj": {
+                     "createdAt": 1710000000000,
+                     "enabled": true,
++                    "externalWeights": {},
+                     "id": 1,
+                     "inboundIds": [
+                       1,
+                       3
+                     ],
++                    "jsonDescription": null,
+                     "memberWeights": {},
++                    "outboundSubscriptionIds": [
++                      0
++                    ],
+                     "remark": "auto-fastest",
+                     "sortOrder": 1,
+                     "strategy": "random",
+@@ -15585,6 +15639,10 @@
+                     "type": "string",
+                     "description": "Display label, used as the config remarks (required)."
+                   },
++                  "jsonDescription": {
++                    "type": "string",
++                    "description": "Optional meta.serverDescription (up to 30 characters). Send an empty string to clear."
++                  },
+                   "strategy": {
+                     "type": "string",
+                     "default": "random",
+@@ -15595,7 +15653,18 @@
+                     "items": {
+                       "type": "integer"
+                     },
+-                    "description": "Repeated form keys selecting the member inbounds (required, at least one)."
++                    "description": "Repeated local member ids. Without local members, selected subscriptions are shared with all active clients."
++                  },
++                  "externalWeights": {
++                    "type": "object",
++                    "description": "JSON map of stable subscription node keys to positive leastLoad costs."
++                  },
++                  "outboundSubscriptionIds": {
++                    "type": "array",
++                    "items": {
++                      "type": "integer"
++                    },
++                    "description": "Repeat for each outbound subscription. Clients receive all nodes and credentials from the selected enabled sources. Omit to clear. To remove all members on update, also send enabled=false."
+                   },
+                   "memberWeights": {
+                     "type": "object",
+@@ -15612,8 +15681,7 @@
+                   }
+                 },
+                 "required": [
+-                  "remark",
+-                  "inboundIds"
++                  "remark"
+                 ]
+               },
+               "encoding": {
+@@ -15621,6 +15689,13 @@
+                   "style": "form",
+                   "explode": true
+                 },
++                "externalWeights": {
++                  "contentType": "application/json"
++                },
++                "outboundSubscriptionIds": {
++                  "style": "form",
++                  "explode": true
++                },
+                 "memberWeights": {
+                   "contentType": "application/json"
+                 }
+@@ -15652,12 +15727,17 @@
+                   "obj": {
+                     "createdAt": 1710000000000,
+                     "enabled": true,
++                    "externalWeights": {},
+                     "id": 1,
+                     "inboundIds": [
+                       1,
+                       3
+                     ],
++                    "jsonDescription": null,
+                     "memberWeights": {},
++                    "outboundSubscriptionIds": [
++                      0
++                    ],
+                     "remark": "auto-fastest",
+                     "sortOrder": 1,
+                     "strategy": "random",
+@@ -15710,12 +15790,17 @@
+                   "obj": {
+                     "createdAt": 1710000000000,
+                     "enabled": true,
++                    "externalWeights": {},
+                     "id": 1,
+                     "inboundIds": [
+                       1,
+                       3
+                     ],
++                    "jsonDescription": null,
+                     "memberWeights": {},
++                    "outboundSubscriptionIds": [
++                      0
++                    ],
+                     "remark": "auto-fastest",
+                     "sortOrder": 1,
+                     "strategy": "random",
+@@ -15770,12 +15855,17 @@
+                   "obj": {
+                     "createdAt": 1710000000000,
+                     "enabled": true,
++                    "externalWeights": {},
+                     "id": 1,
+                     "inboundIds": [
+                       1,
+                       3
+                     ],
++                    "jsonDescription": null,
+                     "memberWeights": {},
++                    "outboundSubscriptionIds": [
++                      0
++                    ],
+                     "remark": "auto-fastest",
+                     "sortOrder": 1,
+                     "strategy": "random",
+@@ -16790,6 +16880,7 @@
+                   "expiryTime": 0,
+                   "fallbackParent": null,
+                   "id": 1,
++                  "jsonDescription": null,
+                   "lastTrafficResetTime": 0,
+                   "listen": "",
+                   "nodeId": null,
+diff --git a/frontend/public/openapi.json b/frontend/public/openapi.json
+index 86a85ac..a2e2ec9 100644
+--- a/frontend/public/openapi.json
++++ b/frontend/public/openapi.json
+@@ -3192,6 +3192,11 @@
+             "example": 1,
+             "type": "integer"
+           },
++          "jsonDescription": {
++            "maxLength": 30,
++            "nullable": true,
++            "type": "string"
++          },
+           "lastTrafficResetTime": {
+             "description": "Last traffic reset timestamp",
+             "format": "int64",
+@@ -4760,6 +4765,12 @@
+             "example": true,
+             "type": "boolean"
+           },
++          "externalWeights": {
++            "additionalProperties": {
++              "type": "number"
++            },
++            "type": "object"
++          },
+           "id": {
+             "example": 1,
+             "type": "integer"
+@@ -4774,6 +4785,11 @@
+             },
+             "type": "array"
+           },
++          "jsonDescription": {
++            "maxLength": 30,
++            "nullable": true,
++            "type": "string"
++          },
+           "memberWeights": {
+             "additionalProperties": {
+               "type": "number"
+@@ -4781,6 +4797,12 @@
+             "description": "inboundId -> leastLoad weight; absent entries mean 1.0. Only meaningful\nwith Strategy \"leastLoad\" — xray ignores costs on every other strategy.",
+             "type": "object"
+           },
++          "outboundSubscriptionIds": {
++            "items": {
++              "type": "integer"
++            },
++            "type": "array"
++          },
+           "remark": {
+             "example": "auto-fastest",
+             "maxLength": 256,
+@@ -5377,6 +5399,7 @@
+                       "expiryTime": 0,
+                       "fallbackParent": null,
+                       "id": 1,
++                      "jsonDescription": null,
+                       "lastTrafficResetTime": 0,
+                       "listen": "",
+                       "nodeId": null,
+@@ -15436,12 +15459,17 @@
+                     {
+                       "createdAt": 1710000000000,
+                       "enabled": true,
++                      "externalWeights": {},
+                       "id": 1,
+                       "inboundIds": [
+                         1,
+                         3
+                       ],
++                      "jsonDescription": null,
+                       "memberWeights": {},
++                      "outboundSubscriptionIds": [
++                        0
++                      ],
+                       "remark": "auto-fastest",
+                       "sortOrder": 1,
+                       "strategy": "random",
+@@ -15458,7 +15486,7 @@
+         "tags": [
+           "Subscription Balancers"
+         ],
+-        "summary": "Create a subscription balancer. It appears in the JSON subscription of every client that sits on at least one selected inbound.",
++        "summary": "Create a subscription balancer. Select local inbounds, outbound subscriptions, or both. Subscription-only profiles go to every active client.",
+         "operationId": "post_panel_api_sub_balancers",
+         "requestBody": {
+           "required": true,
+@@ -15471,6 +15499,10 @@
+                     "type": "string",
+                     "description": "Display label, used as the config remarks (required)."
+                   },
++                  "jsonDescription": {
++                    "type": "string",
++                    "description": "Optional meta.serverDescription (up to 30 characters). Send an empty string to clear."
++                  },
+                   "strategy": {
+                     "type": "string",
+                     "default": "random",
+@@ -15481,7 +15513,18 @@
+                     "items": {
+                       "type": "integer"
+                     },
+-                    "description": "Repeated form keys selecting the member inbounds (required, at least one)."
++                    "description": "Repeated local member ids. Without local members, selected subscriptions are shared with all active clients."
++                  },
++                  "externalWeights": {
++                    "type": "object",
++                    "description": "JSON map of stable subscription node keys to positive leastLoad costs."
++                  },
++                  "outboundSubscriptionIds": {
++                    "type": "array",
++                    "items": {
++                      "type": "integer"
++                    },
++                    "description": "Repeat for each outbound subscription. Clients receive all nodes and credentials from the selected enabled sources. Omit to clear. To remove all members on update, also send enabled=false."
+                   },
+                   "memberWeights": {
+                     "type": "object",
+@@ -15498,8 +15541,7 @@
+                   }
+                 },
+                 "required": [
+-                  "remark",
+-                  "inboundIds"
++                  "remark"
+                 ]
+               },
+               "encoding": {
+@@ -15507,6 +15549,13 @@
+                   "style": "form",
+                   "explode": true
+                 },
++                "externalWeights": {
++                  "contentType": "application/json"
++                },
++                "outboundSubscriptionIds": {
++                  "style": "form",
++                  "explode": true
++                },
+                 "memberWeights": {
+                   "contentType": "application/json"
+                 }
+@@ -15538,12 +15587,17 @@
+                   "obj": {
+                     "createdAt": 1710000000000,
+                     "enabled": true,
++                    "externalWeights": {},
+                     "id": 1,
+                     "inboundIds": [
+                       1,
+                       3
+                     ],
++                    "jsonDescription": null,
+                     "memberWeights": {},
++                    "outboundSubscriptionIds": [
++                      0
++                    ],
+                     "remark": "auto-fastest",
+                     "sortOrder": 1,
+                     "strategy": "random",
+@@ -15585,6 +15639,10 @@
+                     "type": "string",
+                     "description": "Display label, used as the config remarks (required)."
+                   },
++                  "jsonDescription": {
++                    "type": "string",
++                    "description": "Optional meta.serverDescription (up to 30 characters). Send an empty string to clear."
++                  },
+                   "strategy": {
+                     "type": "string",
+                     "default": "random",
+@@ -15595,7 +15653,18 @@
+                     "items": {
+                       "type": "integer"
+                     },
+-                    "description": "Repeated form keys selecting the member inbounds (required, at least one)."
++                    "description": "Repeated local member ids. Without local members, selected subscriptions are shared with all active clients."
++                  },
++                  "externalWeights": {
++                    "type": "object",
++                    "description": "JSON map of stable subscription node keys to positive leastLoad costs."
++                  },
++                  "outboundSubscriptionIds": {
++                    "type": "array",
++                    "items": {
++                      "type": "integer"
++                    },
++                    "description": "Repeat for each outbound subscription. Clients receive all nodes and credentials from the selected enabled sources. Omit to clear. To remove all members on update, also send enabled=false."
+                   },
+                   "memberWeights": {
+                     "type": "object",
+@@ -15612,8 +15681,7 @@
+                   }
+                 },
+                 "required": [
+-                  "remark",
+-                  "inboundIds"
++                  "remark"
+                 ]
+               },
+               "encoding": {
+@@ -15621,6 +15689,13 @@
+                   "style": "form",
+                   "explode": true
+                 },
++                "externalWeights": {
++                  "contentType": "application/json"
++                },
++                "outboundSubscriptionIds": {
++                  "style": "form",
++                  "explode": true
++                },
+                 "memberWeights": {
+                   "contentType": "application/json"
+                 }
+@@ -15652,12 +15727,17 @@
+                   "obj": {
+                     "createdAt": 1710000000000,
+                     "enabled": true,
++                    "externalWeights": {},
+                     "id": 1,
+                     "inboundIds": [
+                       1,
+                       3
+                     ],
++                    "jsonDescription": null,
+                     "memberWeights": {},
++                    "outboundSubscriptionIds": [
++                      0
++                    ],
+                     "remark": "auto-fastest",
+                     "sortOrder": 1,
+                     "strategy": "random",
+@@ -15710,12 +15790,17 @@
+                   "obj": {
+                     "createdAt": 1710000000000,
+                     "enabled": true,
++                    "externalWeights": {},
+                     "id": 1,
+                     "inboundIds": [
+                       1,
+                       3
+                     ],
++                    "jsonDescription": null,
+                     "memberWeights": {},
++                    "outboundSubscriptionIds": [
++                      0
++                    ],
+                     "remark": "auto-fastest",
+                     "sortOrder": 1,
+                     "strategy": "random",
+@@ -15770,12 +15855,17 @@
+                   "obj": {
+                     "createdAt": 1710000000000,
+                     "enabled": true,
++                    "externalWeights": {},
+                     "id": 1,
+                     "inboundIds": [
+                       1,
+                       3
+                     ],
++                    "jsonDescription": null,
+                     "memberWeights": {},
++                    "outboundSubscriptionIds": [
++                      0
++                    ],
+                     "remark": "auto-fastest",
+                     "sortOrder": 1,
+                     "strategy": "random",
+@@ -16790,6 +16880,7 @@
+                   "expiryTime": 0,
+                   "fallbackParent": null,
+                   "id": 1,
++                  "jsonDescription": null,
+                   "lastTrafficResetTime": 0,
+                   "listen": "",
+                   "nodeId": null,
+diff --git a/frontend/src/api/queries/useSubBalancerMutations.ts b/frontend/src/api/queries/useSubBalancerMutations.ts
+index 20b74ed..11a1d2a 100644
+--- a/frontend/src/api/queries/useSubBalancerMutations.ts
++++ b/frontend/src/api/queries/useSubBalancerMutations.ts
+@@ -7,7 +7,10 @@ import type { SubBalancerFormValues } from '@/schemas/subBalancer';
+ // Deliberately urlencoded: Go binds inboundIds from repeated form keys; weights
+ // go as one JSON string — gin cannot bind bracket-keyed maps from form bodies.
+ function toWirePayload(values: SubBalancerFormValues): Record<string, unknown> {
+-  const { memberWeights, ...rest } = values;
++  const { memberWeights, externalWeights, ...other } = values;
++  const rest = externalWeights
++    ? { ...other, externalWeights: JSON.stringify(externalWeights) }
++    : other;
+   if (values.strategy === 'leastLoad' && memberWeights && Object.keys(memberWeights).length > 0) {
+     return { ...rest, memberWeights: JSON.stringify(memberWeights) };
+   }
+diff --git a/frontend/src/generated/examples.ts b/frontend/src/generated/examples.ts
+index 6c8c5ac..624e7f1 100644
+--- a/frontend/src/generated/examples.ts
++++ b/frontend/src/generated/examples.ts
+@@ -828,6 +828,7 @@ export const EXAMPLES: Record<string, unknown> = {
+     "expiryTime": 0,
+     "fallbackParent": null,
+     "id": 1,
++    "jsonDescription": null,
+     "lastTrafficResetTime": 0,
+     "listen": "",
+     "nodeId": null,
+@@ -1189,12 +1190,17 @@ export const EXAMPLES: Record<string, unknown> = {
+   "SubBalancer": {
+     "createdAt": 1710000000000,
+     "enabled": true,
++    "externalWeights": {},
+     "id": 1,
+     "inboundIds": [
+       1,
+       3
+     ],
++    "jsonDescription": null,
+     "memberWeights": {},
++    "outboundSubscriptionIds": [
++      0
++    ],
+     "remark": "auto-fastest",
+     "sortOrder": 1,
+     "strategy": "random",
+diff --git a/frontend/src/generated/schemas.ts b/frontend/src/generated/schemas.ts
+index 8165b10..804843c 100644
+--- a/frontend/src/generated/schemas.ts
++++ b/frontend/src/generated/schemas.ts
+@@ -3166,6 +3166,11 @@ export const SCHEMAS: Record<string, unknown> = {
+         "example": 1,
+         "type": "integer"
+       },
++      "jsonDescription": {
++        "maxLength": 30,
++        "nullable": true,
++        "type": "string"
++      },
+       "lastTrafficResetTime": {
+         "description": "Last traffic reset timestamp",
+         "format": "int64",
+@@ -4734,6 +4739,12 @@ export const SCHEMAS: Record<string, unknown> = {
+         "example": true,
+         "type": "boolean"
+       },
++      "externalWeights": {
++        "additionalProperties": {
++          "type": "number"
++        },
++        "type": "object"
++      },
+       "id": {
+         "example": 1,
+         "type": "integer"
+@@ -4748,6 +4759,11 @@ export const SCHEMAS: Record<string, unknown> = {
+         },
+         "type": "array"
+       },
++      "jsonDescription": {
++        "maxLength": 30,
++        "nullable": true,
++        "type": "string"
++      },
+       "memberWeights": {
+         "additionalProperties": {
+           "type": "number"
+@@ -4755,6 +4771,12 @@ export const SCHEMAS: Record<string, unknown> = {
+         "description": "inboundId -\u003e leastLoad weight; absent entries mean 1.0. Only meaningful\nwith Strategy \"leastLoad\" — xray ignores costs on every other strategy.",
+         "type": "object"
+       },
++      "outboundSubscriptionIds": {
++        "items": {
++          "type": "integer"
++        },
++        "type": "array"
++      },
+       "remark": {
+         "example": "auto-fastest",
+         "maxLength": 256,
+diff --git a/frontend/src/generated/types.ts b/frontend/src/generated/types.ts
+index a7e158e..31f4b9e 100644
+--- a/frontend/src/generated/types.ts
++++ b/frontend/src/generated/types.ts
+@@ -729,6 +729,7 @@ export interface Inbound {
+   expiryTime: number;
+   fallbackParent?: FallbackParentInfo | null;
+   id: number;
++  jsonDescription?: string | null;
+   lastTrafficResetTime: number;
+   listen: string;
+   nodeId?: number | null;
+@@ -1077,9 +1078,12 @@ export interface SponsorList {
+ export interface SubBalancer {
+   createdAt: number;
+   enabled: boolean;
++  externalWeights?: Record<string, number>;
+   id: number;
+   inboundIds: number[];
++  jsonDescription?: string | null;
+   memberWeights?: Record<number, number>;
++  outboundSubscriptionIds?: number[];
+   remark: string;
+   sortOrder: number;
+   strategy: string;
+diff --git a/frontend/src/generated/zod.ts b/frontend/src/generated/zod.ts
+index 692a2f6..dbe5d1d 100644
+--- a/frontend/src/generated/zod.ts
++++ b/frontend/src/generated/zod.ts
+@@ -775,6 +775,7 @@ export const InboundSchema = z.object({
+   expiryTime: z.number().int(),
+   fallbackParent: z.lazy(() => FallbackParentInfoSchema).nullable().optional(),
+   id: z.number().int(),
++  jsonDescription: z.string().nullable().optional(),
+   lastTrafficResetTime: z.number().int(),
+   listen: z.string(),
+   nodeId: z.number().int().nullable().optional(),
+@@ -1146,9 +1147,12 @@ export type SponsorList = z.infer<typeof SponsorListSchema>;
+ export const SubBalancerSchema = z.object({
+   createdAt: z.number().int(),
+   enabled: z.boolean(),
++  externalWeights: z.record(z.string(), z.number()).optional(),
+   id: z.number().int(),
+   inboundIds: z.array(z.number().int()),
++  jsonDescription: z.string().nullable().optional(),
+   memberWeights: z.record(z.number().int(), z.number()).optional(),
++  outboundSubscriptionIds: z.array(z.number().int()).optional(),
+   remark: z.string().max(256),
+   sortOrder: z.number().int().min(1),
+   strategy: z.enum(['leastLoad', 'leastPing', 'random', 'roundRobin']),
+diff --git a/frontend/src/lib/xray/inbound-form-adapter.ts b/frontend/src/lib/xray/inbound-form-adapter.ts
+index 0f8384b..915d010 100644
+--- a/frontend/src/lib/xray/inbound-form-adapter.ts
++++ b/frontend/src/lib/xray/inbound-form-adapter.ts
+@@ -51,6 +51,7 @@ export interface RawInboundRow {
+   down?: number;
+   total?: number;
+   remark?: string;
++  jsonDescription?: string;
+   enable?: boolean;
+   expiryTime?: number;
+   trafficReset?: string;
+@@ -73,6 +74,7 @@ export interface WireInboundPayload {
+   down: number;
+   total: number;
+   remark: string;
++  jsonDescription: string;
+   enable: boolean;
+   expiryTime: number;
+   trafficReset: TrafficReset;
+@@ -218,6 +220,7 @@ export function rawInboundToFormValues(row: RawInboundRow): InboundFormValues {
+ 
+   return {
+     remark: row.remark ?? '',
++    jsonDescription: row.jsonDescription ?? '',
+     enable: row.enable ?? true,
+     port: row.port ?? 0,
+     listen: row.listen ?? '',
+@@ -382,6 +385,7 @@ export function formValuesToWirePayload(
+     down: values.down,
+     total: values.total,
+     remark: values.remark,
++    jsonDescription: values.jsonDescription.trim(),
+     enable: values.enable,
+     expiryTime: values.expiryTime,
+     trafficReset: values.trafficReset,
+diff --git a/frontend/src/models/dbinbound.ts b/frontend/src/models/dbinbound.ts
+index 5439453..5629754 100644
+--- a/frontend/src/models/dbinbound.ts
++++ b/frontend/src/models/dbinbound.ts
+@@ -27,6 +27,7 @@ export type DBInboundInit = Partial<{
+   down: number;
+   total: number;
+   remark: string;
++  jsonDescription: string;
+   enable: boolean;
+   expiryTime: number;
+   trafficReset: string;
+@@ -76,6 +77,7 @@ export class DBInbound {
+   down: number;
+   total: number;
+   remark: string;
++  jsonDescription: string;
+   enable: boolean;
+   expiryTime: number;
+   trafficReset: string;
+@@ -108,6 +110,7 @@ export class DBInbound {
+     this.down = 0;
+     this.total = 0;
+     this.remark = '';
++    this.jsonDescription = '';
+     this.enable = true;
+     this.expiryTime = 0;
+     this.trafficReset = 'never';
+diff --git a/frontend/src/pages/api-docs/endpoints.ts b/frontend/src/pages/api-docs/endpoints.ts
+index b8cee96..84f02f9 100644
+--- a/frontend/src/pages/api-docs/endpoints.ts
++++ b/frontend/src/pages/api-docs/endpoints.ts
+@@ -147,6 +147,13 @@ const subBalancerBodyParams: EndpointParam[] = [
+     type: 'string',
+     desc: 'Display label, used as the config remarks (required).',
+   },
++  {
++    name: 'jsonDescription',
++    in: 'body (form)',
++    type: 'string',
++    optional: true,
++    desc: 'Optional meta.serverDescription (up to 30 characters). Send an empty string to clear.',
++  },
+   {
+     name: 'strategy',
+     in: 'body (form)',
+@@ -159,7 +166,22 @@ const subBalancerBodyParams: EndpointParam[] = [
+     name: 'inboundIds',
+     in: 'body (form)',
+     type: 'integer[]',
+-    desc: 'Repeated form keys selecting the member inbounds (required, at least one).',
++    desc: 'Repeated local member ids. Without local members, selected subscriptions are shared with all active clients.',
++    optional: true,
++  },
++  {
++    name: 'externalWeights',
++    in: 'body (form)',
++    type: 'object',
++    optional: true,
++    desc: 'JSON map of stable subscription node keys to positive leastLoad costs.',
++  },
++  {
++    name: 'outboundSubscriptionIds',
++    in: 'body (form)',
++    type: 'integer[]',
++    desc: 'Repeat for each outbound subscription. Clients receive all nodes and credentials from the selected enabled sources. Omit to clear. To remove all members on update, also send enabled=false.',
++    optional: true,
+   },
+   {
+     name: 'memberWeights',
+@@ -2682,7 +2704,7 @@ export const sections: readonly Section[] = [
+         method: 'POST',
+         path: '/panel/api/sub-balancers',
+         summary:
+-          'Create a subscription balancer. It appears in the JSON subscription of every client that sits on at least one selected inbound.',
++          'Create a subscription balancer. Select local inbounds, outbound subscriptions, or both. Subscription-only profiles go to every active client.',
+         params: subBalancerBodyParams,
+         responseSchema: 'SubBalancer',
+       },
+diff --git a/frontend/src/pages/inbounds/InboundsPage.tsx b/frontend/src/pages/inbounds/InboundsPage.tsx
+index ff1d546..19a4584 100644
+--- a/frontend/src/pages/inbounds/InboundsPage.tsx
++++ b/frontend/src/pages/inbounds/InboundsPage.tsx
+@@ -812,6 +812,7 @@ export default function InboundsPage() {
+ 
+         <LazyMount when={formOpen}>
+           <InboundFormModal
++            jsonEnabled={subSettings.enable && subSettings.subJsonEnable}
+             open={formOpen}
+             onClose={() => setFormOpen(false)}
+             onSaved={refresh}
+diff --git a/frontend/src/pages/inbounds/form/InboundFormModal.tsx b/frontend/src/pages/inbounds/form/InboundFormModal.tsx
+index bc7c58f..cce2985 100644
+--- a/frontend/src/pages/inbounds/form/InboundFormModal.tsx
++++ b/frontend/src/pages/inbounds/form/InboundFormModal.tsx
+@@ -150,6 +150,7 @@ function tabForValidationPath(path: PropertyKey[]): string {
+ }
+ 
+ interface InboundFormModalProps {
++  jsonEnabled?: boolean;
+   open: boolean;
+   onClose: () => void;
+   onSaved: () => void;
+@@ -208,6 +209,7 @@ function newStreamSlice(n: string): Record<string, unknown> {
+ }
+ 
+ export default function InboundFormModal({
++  jsonEnabled = false,
+   open,
+   onClose,
+   onSaved,
+@@ -623,6 +625,19 @@ export default function InboundFormModal({
+         <Input />
+       </FormField>
+ 
++      {jsonEnabled && (
++        <FormField name="jsonDescription" label={t('pages.inbounds.form.jsonDescription')}>
++          <Input
++            count={{
++              show: true,
++              max: 30,
++              strategy: (value) => Array.from(value).length,
++              exceedFormatter: (value, { max }) => Array.from(value).slice(0, max).join(''),
++            }}
++          />
++        </FormField>
++      )}
++
+       {selectableNodes.length > 0 && isNodeEligible && (
+         <FormField name="nodeId" label={t('pages.inbounds.deployTo')}>
+           <Select
+diff --git a/frontend/src/pages/settings/SubBalancerFormModal.tsx b/frontend/src/pages/settings/SubBalancerFormModal.tsx
+index 2bfaf0a..f3c0abb 100644
+--- a/frontend/src/pages/settings/SubBalancerFormModal.tsx
++++ b/frontend/src/pages/settings/SubBalancerFormModal.tsx
+@@ -1,3 +1,7 @@
++import { CloudOutlined } from '@ant-design/icons';
++import { useQuery } from '@tanstack/react-query';
++import { onNumber } from '@/utils/onNumber';
++import { HttpUtil } from '@/utils';
+ import { useEffect, useId, useMemo } from 'react';
+ import { useTranslation } from 'react-i18next';
+ import { Form, Input, InputNumber, Modal, Select, Switch, message } from 'antd';
+@@ -37,7 +41,10 @@ const STRATEGY_LABEL_KEYS: Record<SubBalancerStrategy, string> = {
+ function initialState(balancer: SubBalancer | null): SubBalancerFormValues {
+   return {
+     remark: balancer?.remark ?? '',
++    jsonDescription: balancer?.jsonDescription ?? '',
+     strategy: balancer?.strategy ?? 'random',
++    externalWeights: balancer?.externalWeights ? { ...balancer.externalWeights } : undefined,
++    outboundSubscriptionIds: balancer?.outboundSubscriptionIds ?? [],
+     inboundIds: [...(balancer?.inboundIds ?? [])],
+     memberWeights: balancer?.memberWeights ? { ...balancer.memberWeights } : undefined,
+     sortOrder: balancer?.sortOrder ?? 1,
+@@ -62,6 +69,27 @@ export default function SubBalancerFormModal({
+   const uid = useId();
+   const [messageApi, messageContextHolder] = message.useMessage();
+   const methods = useForm<SubBalancerFormValues>({ defaultValues: initialState(balancer) });
++  const subscriptions = useQuery({
++    queryKey: ['sub-balancer-outbound-subscriptions'],
++    enabled: open,
++    staleTime: 0,
++    retry: false,
++    queryFn: async () => {
++      const result = await HttpUtil.get<
++        {
++          id: number;
++          remark: string;
++          tagPrefix: string;
++          enabled: boolean;
++          outboundCount: number;
++          nodes?: { key: string; tag: string; protocol: string }[];
++        }[]
++      >('/panel/api/xray/outbound-subs');
++      if (!result?.success || !Array.isArray(result.obj))
++        throw new Error('Subscription list unavailable');
++      return result.obj;
++    },
++  });
+   const isEdit = balancer != null;
+ 
+   useEffect(() => {
+@@ -88,8 +116,47 @@ export default function SubBalancerFormModal({
+     [inboundOptionsRaw, inboundIds],
+   );
+ 
++  const selectedSources =
++    useWatch({ control: methods.control, name: 'outboundSubscriptionIds' }) ?? [];
++  const selected = [...inboundIds, ...selectedSources.map((id) => 'sub:' + id)];
++  const emptyEdit = isEdit && !selected.length;
++  const sourceOptions = (subscriptions.data ?? []).map((sub) => {
++    const title = `#${sub.id} ${sub.remark || sub.tagPrefix || ''} (${sub.outboundCount})`;
++    return {
++      value: 'sub:' + sub.id,
++      title,
++      label: (
++        <span>
++          <CloudOutlined aria-hidden /> {title}
++        </span>
++      ),
++      disabled: !sub.enabled && !selectedSources.includes(sub.id),
++    };
++  });
++  const options = [...inboundOptions, ...sourceOptions];
++  function changeSelection(values: (string | number)[]) {
++    const ids = values.filter((value): value is number => typeof value === 'number');
++    const remote = values
++      .filter((value): value is string => typeof value === 'string')
++      .map((value) => Number(value.slice(4)));
++    methods.setValue('outboundSubscriptionIds', remote, {
++      shouldDirty: true,
++    });
++    methods.setValue('inboundIds', ids, { shouldDirty: true, shouldValidate: true });
++  }
+   function onFinish(values: SubBalancerFormValues) {
+     const candidate: SubBalancerFormValues = { ...values };
++    if (emptyEdit) candidate.enabled = false;
++    if (!candidate.outboundSubscriptionIds?.length) delete candidate.outboundSubscriptionIds;
++    if (!candidate.jsonDescription && !balancer?.jsonDescription) delete candidate.jsonDescription;
++    if (candidate.externalWeights) {
++      // Keep absent nodes too. A changed display name or list position does not change the key.
++      candidate.externalWeights = Object.fromEntries(
++        Object.entries(candidate.externalWeights).filter(
++          ([, v]) => typeof v === 'number' && v > 0 && v !== 1,
++        ),
++      );
++    }
+     if (candidate.memberWeights) {
+       const cleaned = Object.fromEntries(
+         Object.entries(candidate.memberWeights).filter(
+@@ -144,6 +211,16 @@ export default function SubBalancerFormModal({
+             <Input placeholder={t('pages.settings.subBalancers.remarkPlaceholder')} />
+           </FormField>
+ 
++          <FormField name="jsonDescription" label={t('pages.inbounds.form.jsonDescription')}>
++            <Input
++              count={{
++                show: true,
++                max: 30,
++                strategy: (value) => Array.from(value).length,
++                exceedFormatter: (value, { max }) => Array.from(value).slice(0, max).join(''),
++              }}
++            />
++          </FormField>
+           <FormField label={t('pages.settings.subBalancers.strategy')} name="strategy" required>
+             <Select options={strategies} />
+           </FormField>
+@@ -158,27 +235,50 @@ export default function SubBalancerFormModal({
+             <InputNumber min={1} precision={0} style={{ width: '100%' }} />
+           </FormField>
+ 
+-          <FormField
+-            label={t('pages.settings.subBalancers.inbounds')}
++          <Controller
++            control={methods.control}
+             name="inboundIds"
+-            required
+-            rules={{ validate: rhfZodValidate(SubBalancerFormSchema.shape.inboundIds) }}
+-          >
+-            <Select
+-              mode="multiple"
+-              options={inboundOptions}
+-              maxTagCount="responsive"
+-              listHeight={220}
+-              showSearch={{ optionFilterProp: 'label' }}
+-            />
+-          </FormField>
+-          <SelectAllClearButtons
+-            options={inboundOptions}
+-            value={inboundIds || []}
+-            onChange={(v) => methods.setValue('inboundIds', v, { shouldDirty: true })}
++            rules={{
++              validate: (ids) =>
++                isEdit ||
++                !!(ids.length || methods.getValues('outboundSubscriptionIds')?.length) ||
++                t('pages.settings.subBalancers.errInboundsRequired'),
++            }}
++            render={({ fieldState }) => (
++              <Form.Item
++                htmlFor={`${uid}-members`}
++                label={t('pages.settings.subBalancers.inbounds')}
++                required={!isEdit}
++                validateStatus={fieldState.error ? 'error' : undefined}
++                help={fieldState.error?.message}
++                extra={
++                  subscriptions.isError
++                    ? t('pages.xray.outboundSub.toastLoadFailed')
++                    : selectedSources.length
++                      ? t('pages.settings.subBalancers.subscriptionHint')
++                      : undefined
++                }
++              >
++                <Select
++                  id={`${uid}-members`}
++                  mode="multiple"
++                  options={options}
++                  value={selected}
++                  onChange={changeSelection}
++                  loading={subscriptions.isFetching}
++                  maxTagCount="responsive"
++                  listHeight={240}
++                  showSearch={{ optionFilterProp: 'title' }}
++                />
++              </Form.Item>
++            )}
+           />
+-
+-          {showWeights && (inboundIds ?? []).length > 0 && (
++          <SelectAllClearButtons<string | number>
++            options={options.filter((o) => !('disabled' in o && o.disabled))}
++            value={selected}
++            onChange={changeSelection}
++          />
++          {showWeights && selected.length > 0 && (
+             <Form.Item
+               className="sub-balancer-weights"
+               label={t('pages.settings.subBalancers.weights')}
+@@ -230,6 +330,54 @@ export default function SubBalancerFormModal({
+                     </div>
+                   );
+                 })}
++                {selectedSources.map((id) => {
++                  const source = subscriptions.data?.find((s) => s.id === id);
++                  if (!source?.enabled) return null;
++                  const nodes = Array.from(
++                    new Map((source.nodes ?? []).map((node) => [node.key, node])).values(),
++                  );
++                  return (
++                    <details key={id} open>
++                      <summary style={{ cursor: 'pointer', paddingBlock: 6 }}>
++                        {sourceOptions.find((o) => o.value === 'sub:' + id)?.label}
++                      </summary>
++                      {nodes.map((node) => (
++                        <div
++                          key={node.key}
++                          style={{ display: 'flex', gap: 8, alignItems: 'center', marginBlock: 6 }}
++                        >
++                          <span
++                            style={{
++                              flex: 1,
++                              minWidth: 0,
++                              overflow: 'hidden',
++                              textOverflow: 'ellipsis',
++                              whiteSpace: 'nowrap',
++                            }}
++                            title={node.tag}
++                          >
++                            {node.tag} · {node.protocol}
++                          </span>
++                          <Controller
++                            control={methods.control}
++                            name={`externalWeights.${node.key}`}
++                            render={({ field }) => (
++                              <InputNumber
++                                aria-label={node.tag}
++                                min={0.1}
++                                step={0.1}
++                                precision={1}
++                                style={{ width: 120 }}
++                                value={field.value ?? 1}
++                                onChange={onNumber(field.onChange)}
++                              />
++                            )}
++                          />
++                        </div>
++                      ))}
++                    </details>
++                  );
++                })}
+               </div>
+               <span id={`${uid}-weights-hint`} hidden>
+                 {t('pages.settings.subBalancers.weightsHelp')}
+@@ -237,13 +385,23 @@ export default function SubBalancerFormModal({
+             </Form.Item>
+           )}
+ 
+-          <FormField
+-            label={t('pages.settings.subBalancers.enabled')}
+-            name="enabled"
+-            valueProp="checked"
+-          >
+-            <Switch />
+-          </FormField>
++          {emptyEdit ? (
++            <Form.Item
++              label={t('pages.settings.subBalancers.enabled')}
++              htmlFor={`${uid}-empty`}
++              extra={t('pages.settings.subBalancers.emptyDraft')}
++            >
++              <Switch id={`${uid}-empty`} checked={false} disabled />
++            </Form.Item>
++          ) : (
++            <FormField
++              label={t('pages.settings.subBalancers.enabled')}
++              name="enabled"
++              valueProp="checked"
++            >
++              <Switch />
++            </FormField>
++          )}
+         </Form>
+       </FormProvider>
+     </Modal>
+diff --git a/frontend/src/pages/settings/SubscriptionBalancersTab.tsx b/frontend/src/pages/settings/SubscriptionBalancersTab.tsx
+index 842ef1e..0d538d8 100644
+--- a/frontend/src/pages/settings/SubscriptionBalancersTab.tsx
++++ b/frontend/src/pages/settings/SubscriptionBalancersTab.tsx
+@@ -1,3 +1,4 @@
++import OutboundSubscriptionManager from '../xray/outbounds/OutboundSubscriptionManager';
+ import { useMemo, useState } from 'react';
+ import { useTranslation } from 'react-i18next';
+ import {
+@@ -15,6 +16,7 @@ import {
+   Tooltip,
+ } from 'antd';
+ import {
++  CloudOutlined,
+   DeleteOutlined,
+   DeploymentUnitOutlined,
+   EditOutlined,
+@@ -89,8 +91,11 @@ export default function SubscriptionBalancersTab({
+   async function toggleEnabled(balancer: SubBalancer) {
+     await update(balancer.id, {
+       remark: balancer.remark,
++      jsonDescription: balancer.jsonDescription,
+       strategy: balancer.strategy,
+       inboundIds: balancer.inboundIds,
++      outboundSubscriptionIds: balancer.outboundSubscriptionIds,
++      externalWeights: balancer.externalWeights,
+       memberWeights: balancer.memberWeights ?? undefined,
+       sortOrder: balancer.sortOrder,
+       enabled: !balancer.enabled,
+@@ -141,10 +146,22 @@ export default function SubscriptionBalancersTab({
+       title: t('pages.settings.subBalancers.inbounds'),
+       key: 'inbounds',
+       render: (_: unknown, r: SubBalancer) => {
++        if (!r.inboundIds.length && !r.outboundSubscriptionIds?.length) return '—';
+         const labels = r.inboundIds.map((id) => inboundLabels.get(id) ?? `#${id}`);
+         return (
+           <Tooltip title={labels.join(', ')}>
+-            <span>{t('pages.settings.subBalancers.inboundsCount', { count: labels.length })}</span>
++            <Space>
++              {labels.length > 0 && (
++                <span>
++                  {t('pages.settings.subBalancers.inboundsCount', { count: labels.length })}
++                </span>
++              )}
++              {!!r.outboundSubscriptionIds?.length && (
++                <Tag icon={<CloudOutlined aria-hidden />}>
++                  {t('pages.xray.outboundSub.manage')} · {r.outboundSubscriptionIds.length}
++                </Tag>
++              )}
++            </Space>
+           </Tooltip>
+         );
+       },
+@@ -159,6 +176,7 @@ export default function SubscriptionBalancersTab({
+         <Switch
+           size="small"
+           aria-label={t('pages.settings.subBalancers.enabled')}
++          disabled={!r.inboundIds.length && !r.outboundSubscriptionIds?.length}
+           checked={r.enabled}
+           onChange={() => toggleEnabled(r)}
+         />
+@@ -219,7 +237,7 @@ export default function SubscriptionBalancersTab({
+           }
+         />
+       )}
+-      <div style={{ marginBottom: 12 }}>
++      <Space style={{ marginBottom: 12 }} wrap>
+         <Button
+           type="primary"
+           icon={<PlusOutlined aria-hidden />}
+@@ -230,7 +248,8 @@ export default function SubscriptionBalancersTab({
+         >
+           {t('pages.settings.subBalancers.add')}
+         </Button>
+-      </div>
++        <OutboundSubscriptionManager isMobile={isMobile} />
++      </Space>
+       <Table
+         size="small"
+         dataSource={balancers}
+diff --git a/frontend/src/pages/xray/outbounds/OutboundSubscriptionManager.tsx b/frontend/src/pages/xray/outbounds/OutboundSubscriptionManager.tsx
+new file mode 100644
+index 0000000..df44a19
+--- /dev/null
++++ b/frontend/src/pages/xray/outbounds/OutboundSubscriptionManager.tsx
+@@ -0,0 +1,650 @@
++import { useId, useState } from 'react';
++import { useTranslation } from 'react-i18next';
++import {
++  Button,
++  Form,
++  Input,
++  InputNumber,
++  Modal,
++  Popconfirm,
++  Space,
++  Switch,
++  Table,
++  Tag,
++  Tooltip,
++  message,
++} from 'antd';
++import {
++  PlusOutlined,
++  CloudOutlined,
++  ReloadOutlined,
++  DeleteOutlined,
++  EditOutlined,
++  EyeOutlined,
++  ArrowUpOutlined,
++  ArrowDownOutlined,
++  CheckCircleOutlined,
++  WarningOutlined,
++} from '@ant-design/icons';
++import { HttpUtil } from '@/utils';
++import { onNumber } from '@/utils/onNumber';
++
++const defaultOutboundSubscriptionUserAgent = '3x-ui-outbound-sub/1.0';
++
++interface OutboundSub {
++  id: number;
++  remark?: string;
++  url?: string;
++  enabled?: boolean;
++  allowPrivate?: boolean;
++  allowInsecure?: boolean;
++  userAgent?: string;
++  prepend?: boolean;
++  priority?: number;
++  tagPrefix?: string;
++  updateInterval?: number;
++  lastUpdated?: number;
++  lastError?: string;
++  outboundCount?: number;
++}
++
++export default function OutboundSubscriptionManager({
++  isMobile,
++  onRefreshXrayData,
++}: {
++  isMobile: boolean;
++  onRefreshXrayData?: () => void;
++}) {
++  const { t } = useTranslation();
++  const uid = useId();
++  const [messageApi, messageContextHolder] = message.useMessage();
++  // Subscription manager (CRUD + reorder + refresh + preview)
++  const [subDrawerOpen, setSubDrawerOpen] = useState(false);
++  const [subs, setSubs] = useState<OutboundSub[]>([]);
++  const [subsLoading, setSubsLoading] = useState(false);
++  const [newSub, setNewSub] = useState({
++    remark: '',
++    url: '',
++    tagPrefix: '',
++    userAgent: '',
++    updateInterval: 600,
++    enabled: true,
++    allowPrivate: false,
++    allowInsecure: false,
++    prepend: false,
++  });
++  const [editingSubId, setEditingSubId] = useState<number | null>(null);
++  const [savingSub, setSavingSub] = useState(false);
++  const [refreshingId, setRefreshingId] = useState<number | null>(null);
++  const [refreshingAll, setRefreshingAll] = useState(false);
++  const [busyId, setBusyId] = useState<number | null>(null);
++  const [previewing, setPreviewing] = useState(false);
++  const [previewData, setPreviewData] = useState<{ tag?: string; protocol?: string }[] | null>(
++    null,
++  );
++
++  // Convenience: expose hours/minutes for the interval input
++  const intervalHours = Math.floor((newSub.updateInterval || 600) / 3600);
++  const intervalMinutes = Math.floor(((newSub.updateInterval || 600) % 3600) / 60);
++  function setIntervalHM(h: number, m: number) {
++    const secs = Math.max(60, (h || 0) * 3600 + (m || 0) * 60);
++    setNewSub((prev) => ({ ...prev, updateInterval: secs }));
++  }
++
++  function openSubManager() {
++    setSubDrawerOpen(true);
++    loadSubs();
++  }
++
++  // --- Subscription management (minimal inline UI) ---
++  async function loadSubs() {
++    setSubsLoading(true);
++    try {
++      const r = await HttpUtil.get('/panel/api/xray/outbound-subs');
++      if (r?.success) setSubs(Array.isArray(r.obj) ? r.obj : []);
++    } catch {
++      messageApi.error(t('pages.xray.outboundSub.toastLoadFailed'));
++    } finally {
++      setSubsLoading(false);
++    }
++  }
++  function subBody(src: {
++    remark?: string;
++    url?: string;
++    tagPrefix?: string;
++    userAgent?: string;
++    updateInterval?: number;
++    enabled?: boolean;
++    allowPrivate?: boolean;
++    allowInsecure?: boolean;
++    prepend?: boolean;
++  }) {
++    return {
++      remark: src.remark ?? '',
++      url: src.url ?? '',
++      tagPrefix: src.tagPrefix ?? '',
++      userAgent: src.userAgent ?? '',
++      updateInterval: src.updateInterval ?? 600,
++      enabled: src.enabled ?? true,
++      allowPrivate: src.allowPrivate ?? false,
++      allowInsecure: src.allowInsecure ?? false,
++      prepend: src.prepend ?? false,
++    };
++  }
++  function resetSubForm() {
++    setNewSub({
++      remark: '',
++      url: '',
++      tagPrefix: '',
++      userAgent: '',
++      updateInterval: 600,
++      enabled: true,
++      allowPrivate: false,
++      allowInsecure: false,
++      prepend: false,
++    });
++    setEditingSubId(null);
++    setPreviewData(null);
++  }
++  function openEditSub(sub: OutboundSub) {
++    setNewSub({
++      remark: sub.remark ?? '',
++      url: sub.url ?? '',
++      tagPrefix: sub.tagPrefix ?? '',
++      userAgent: sub.userAgent ?? '',
++      updateInterval: sub.updateInterval ?? 600,
++      enabled: sub.enabled ?? true,
++      allowPrivate: sub.allowPrivate ?? false,
++      allowInsecure: sub.allowInsecure ?? false,
++      prepend: sub.prepend ?? false,
++    });
++    setEditingSubId(sub.id);
++    setPreviewData(null);
++  }
++  async function saveSub() {
++    if (!newSub.url.trim()) {
++      messageApi.warning(t('pages.xray.outboundSub.toastUrlRequired'));
++      return;
++    }
++    setSavingSub(true);
++    try {
++      const url =
++        editingSubId != null
++          ? `/panel/api/xray/outbound-subs/${editingSubId}`
++          : '/panel/api/xray/outbound-subs';
++      const r = await HttpUtil.post<OutboundSub>(url, subBody(newSub));
++      if (r?.success) {
++        messageApi.success(
++          t(
++            editingSubId != null
++              ? 'pages.xray.outboundSub.toastUpdated'
++              : 'pages.xray.outboundSub.toastAdded',
++          ),
++        );
++        const createdId = editingSubId == null ? r.obj?.id : undefined;
++        resetSubForm();
++        await loadSubs();
++        if (createdId) await refreshOne(createdId);
++        onRefreshXrayData?.();
++      } else {
++        messageApi.error(r?.msg || t('pages.xray.outboundSub.toastAddFailed'));
++      }
++    } catch {
++      messageApi.error(t('pages.xray.outboundSub.toastAddFailed'));
++    } finally {
++      setSavingSub(false);
++    }
++  }
++  async function previewSub() {
++    if (!newSub.url.trim()) {
++      messageApi.warning(t('pages.xray.outboundSub.toastUrlRequired'));
++      return;
++    }
++    setPreviewing(true);
++    setPreviewData(null);
++    try {
++      const r = await HttpUtil.post<{ tag?: string; protocol?: string }[]>(
++        '/panel/api/xray/outbound-subs/parse',
++        {
++          url: newSub.url,
++          userAgent: newSub.userAgent,
++          allowPrivate: newSub.allowPrivate,
++          allowInsecure: newSub.allowInsecure,
++        },
++      );
++      if (r?.success && Array.isArray(r.obj)) {
++        setPreviewData(r.obj);
++        if (r.obj.length === 0) messageApi.info(t('pages.xray.outboundSub.previewEmpty'));
++      } else {
++        messageApi.error(r?.msg || t('pages.xray.outboundSub.previewEmpty'));
++      }
++    } catch {
++      messageApi.error(t('pages.xray.outboundSub.previewEmpty'));
++    } finally {
++      setPreviewing(false);
++    }
++  }
++  async function toggleEnabled(sub: OutboundSub) {
++    setBusyId(sub.id);
++    try {
++      const r = await HttpUtil.post(
++        `/panel/api/xray/outbound-subs/${sub.id}`,
++        subBody({ ...sub, enabled: !sub.enabled }),
++      );
++      if (r?.success) {
++        await loadSubs();
++        onRefreshXrayData?.();
++      } else {
++        messageApi.error(r?.msg || t('pages.xray.outboundSub.toastAddFailed'));
++      }
++    } catch {
++      messageApi.error(t('pages.xray.outboundSub.toastAddFailed'));
++    } finally {
++      setBusyId(null);
++    }
++  }
++  async function moveSub(id: number, dir: 'up' | 'down') {
++    setBusyId(id);
++    try {
++      const r = await HttpUtil.post(`/panel/api/xray/outbound-subs/${id}/move`, { dir });
++      if (r?.success) {
++        await loadSubs();
++        onRefreshXrayData?.();
++      }
++    } catch {
++      /* ignore */
++    } finally {
++      setBusyId(null);
++    }
++  }
++  async function refreshOne(id: number) {
++    setRefreshingId(id);
++    try {
++      const r = await HttpUtil.post(`/panel/api/xray/outbound-subs/${id}/refresh`);
++      if (r?.success) {
++        messageApi.success(t('pages.xray.outboundSub.toastRefreshed'));
++        await loadSubs();
++        onRefreshXrayData?.();
++      } else {
++        messageApi.error(r?.msg || t('pages.xray.outboundSub.toastRefreshFailed'));
++      }
++    } catch {
++      messageApi.error(t('pages.xray.outboundSub.toastRefreshFailed'));
++    } finally {
++      setRefreshingId(null);
++    }
++  }
++  async function refreshAllSubs() {
++    if (subs.length === 0) return;
++    setRefreshingAll(true);
++    try {
++      for (const s of subs) {
++        try {
++          await HttpUtil.post(`/panel/api/xray/outbound-subs/${s.id}/refresh`);
++        } catch {
++          /* continue */
++        }
++      }
++      messageApi.success(t('pages.xray.outboundSub.toastRefreshed'));
++      await loadSubs();
++      onRefreshXrayData?.();
++    } finally {
++      setRefreshingAll(false);
++    }
++  }
++  async function deleteOne(id: number) {
++    try {
++      const r = await HttpUtil.post(`/panel/api/xray/outbound-subs/${id}/del`);
++      if (r?.success) {
++        messageApi.success(t('pages.xray.outboundSub.toastDeleted'));
++        await loadSubs();
++        onRefreshXrayData?.();
++      }
++    } catch {
++      messageApi.error(t('pages.xray.outboundSub.toastDeleteFailed'));
++    }
++  }
++
++  return (
++    <>
++      {messageContextHolder}
++      <Button icon={<CloudOutlined aria-hidden />} onClick={openSubManager}>
++        {t('pages.xray.outboundSub.manage')}
++      </Button>
++      <Modal
++        title={t('pages.xray.outboundSub.title')}
++        open={subDrawerOpen}
++        onCancel={() => setSubDrawerOpen(false)}
++        footer={null}
++        width={isMobile ? '100%' : 640}
++        destroyOnHidden
++      >
++        <Space orientation="vertical" style={{ width: '100%' }} size="large">
++          <div>
++            {editingSubId != null && (
++              <div style={{ marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
++                <Tag color="blue">{t('edit')}</Tag>
++                <span style={{ fontWeight: 600 }}>{newSub.remark || newSub.url}</span>
++              </div>
++            )}
++            <Form layout="vertical" size="small">
++              <Form.Item label={t('pages.xray.outboundSub.remark')} htmlFor={`${uid}-remark`}>
++                <Input
++                  id={`${uid}-remark`}
++                  value={newSub.remark}
++                  onChange={(e) => setNewSub({ ...newSub, remark: e.target.value })}
++                  placeholder={t('pages.xray.outboundSub.remarkPlaceholder')}
++                />
++              </Form.Item>
++              <Form.Item label={t('pages.xray.outboundSub.url')} htmlFor={`${uid}-url`} required>
++                <Input
++                  id={`${uid}-url`}
++                  value={newSub.url}
++                  onChange={(e) => setNewSub({ ...newSub, url: e.target.value })}
++                  placeholder={t('pages.xray.outboundSub.urlPlaceholder')}
++                />
++              </Form.Item>
++              <Form.Item label={t('pages.xray.outboundSub.tagPrefix')} htmlFor={`${uid}-tagPrefix`}>
++                <Input
++                  id={`${uid}-tagPrefix`}
++                  value={newSub.tagPrefix}
++                  onChange={(e) => setNewSub({ ...newSub, tagPrefix: e.target.value })}
++                  placeholder={t('pages.xray.outboundSub.tagPrefixPlaceholder')}
++                />
++              </Form.Item>
++              <Form.Item label={t('pages.xray.outboundSub.userAgent')} htmlFor={`${uid}-userAgent`}>
++                <Input
++                  id={`${uid}-userAgent`}
++                  value={newSub.userAgent}
++                  onChange={(e) => setNewSub({ ...newSub, userAgent: e.target.value })}
++                  placeholder={defaultOutboundSubscriptionUserAgent}
++                />
++              </Form.Item>
++              <Form.Item label={t('pages.xray.outboundSub.interval')} htmlFor={`${uid}-interval`}>
++                <Space>
++                  <InputNumber
++                    id={`${uid}-interval`}
++                    min={0}
++                    value={intervalHours}
++                    onChange={onNumber((v) => setIntervalHM(v, intervalMinutes))}
++                    style={{ width: 80 }}
++                  />{' '}
++                  {t('pages.xray.outboundSub.hours')}
++                  <InputNumber
++                    aria-label={t('pages.xray.outboundSub.minutes')}
++                    min={0}
++                    max={59}
++                    value={intervalMinutes}
++                    onChange={onNumber((v) => setIntervalHM(intervalHours, v))}
++                    style={{ width: 80 }}
++                  />{' '}
++                  {t('pages.xray.outboundSub.minutes')}
++                </Space>
++                <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>
++                  {t('pages.xray.outboundSub.intervalHint')}
++                </div>
++              </Form.Item>
++              <Form.Item label={t('pages.xray.outboundSub.enabled')} htmlFor={`${uid}-enabled`}>
++                <Switch
++                  id={`${uid}-enabled`}
++                  checked={newSub.enabled}
++                  onChange={(v) => setNewSub({ ...newSub, enabled: v })}
++                />
++              </Form.Item>
++              <Form.Item
++                label={t('pages.xray.outboundSub.allowPrivate')}
++                htmlFor={`${uid}-allowPrivate`}
++              >
++                <Switch
++                  id={`${uid}-allowPrivate`}
++                  checked={newSub.allowPrivate}
++                  onChange={(v) => setNewSub({ ...newSub, allowPrivate: v })}
++                />
++                <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>
++                  {t('pages.xray.outboundSub.allowPrivateHint')}
++                </div>
++              </Form.Item>
++              <Form.Item
++                label={t('pages.hosts.fields.allowInsecure')}
++                htmlFor={`${uid}-allowInsecure`}
++              >
++                <Switch
++                  id={`${uid}-allowInsecure`}
++                  checked={newSub.allowInsecure}
++                  onChange={(v) => setNewSub({ ...newSub, allowInsecure: v })}
++                />
++                <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>
++                  {t('pages.hosts.hints.allowInsecure')}
++                </div>
++              </Form.Item>
++              <Form.Item label={t('pages.xray.outboundSub.prepend')} htmlFor={`${uid}-prepend`}>
++                <Switch
++                  id={`${uid}-prepend`}
++                  checked={newSub.prepend}
++                  onChange={(v) => setNewSub({ ...newSub, prepend: v })}
++                />
++                <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>
++                  {t('pages.xray.outboundSub.prependHint')}
++                </div>
++              </Form.Item>
++              <Space wrap>
++                <Button
++                  type="primary"
++                  onClick={saveSub}
++                  loading={savingSub}
++                  icon={
++                    editingSubId != null ? (
++                      <EditOutlined aria-hidden />
++                    ) : (
++                      <PlusOutlined aria-hidden />
++                    )
++                  }
++                >
++                  {editingSubId != null ? t('save') : t('pages.xray.outboundSub.addButton')}
++                </Button>
++                <Button
++                  onClick={previewSub}
++                  loading={previewing}
++                  icon={<EyeOutlined aria-hidden />}
++                >
++                  {t('pages.xray.outboundSub.preview')}
++                </Button>
++                {editingSubId != null && <Button onClick={resetSubForm}>{t('cancel')}</Button>}
++              </Space>
++              {previewData && previewData.length > 0 && (
++                <div style={{ marginTop: 8 }}>
++                  <div style={{ fontSize: 12, color: '#888', marginBottom: 4 }}>
++                    {previewData.length} · {t('pages.xray.Outbounds')}
++                  </div>
++                  <div
++                    style={{
++                      display: 'flex',
++                      flexWrap: 'wrap',
++                      gap: 4,
++                      maxHeight: 120,
++                      overflow: 'auto',
++                    }}
++                  >
++                    {previewData.map((o, i) => (
++                      <Tag key={i}>
++                        {o?.tag || '—'}
++                        {o?.protocol ? ` · ${o.protocol}` : ''}
++                      </Tag>
++                    ))}
++                  </div>
++                </div>
++              )}
++            </Form>
++          </div>
++
++          <div>
++            <div
++              style={{
++                fontWeight: 600,
++                marginBottom: 8,
++                display: 'flex',
++                alignItems: 'center',
++                gap: 8,
++              }}
++            >
++              {t('pages.xray.outboundSub.active')}
++              <Button
++                aria-label={t('refresh')}
++                size="small"
++                icon={<ReloadOutlined aria-hidden />}
++                onClick={loadSubs}
++                loading={subsLoading}
++              />
++              {subs.length > 0 && (
++                <Button
++                  size="small"
++                  type="primary"
++                  icon={<ReloadOutlined aria-hidden />}
++                  onClick={refreshAllSubs}
++                  loading={refreshingAll}
++                >
++                  {t('pages.xray.outboundSub.refreshAll')}
++                </Button>
++              )}
++            </div>
++            {subs.length === 0 ? (
++              <div style={{ color: '#888' }}>{t('pages.xray.outboundSub.empty')}</div>
++            ) : (
++              <Table
++                size="small"
++                dataSource={subs}
++                rowKey={(r) => r.id}
++                pagination={false}
++                scroll={{ x: true }}
++                columns={[
++                  {
++                    title: '',
++                    key: 'order',
++                    width: 56,
++                    render: (_: unknown, r: OutboundSub, index: number) => (
++                      <Space size={0}>
++                        <Button
++                          aria-label={t('pages.inbounds.form.moveUp')}
++                          type="text"
++                          size="small"
++                          icon={<ArrowUpOutlined aria-hidden />}
++                          disabled={index === 0 || busyId === r.id}
++                          onClick={() => moveSub(r.id, 'up')}
++                        />
++                        <Button
++                          aria-label={t('pages.inbounds.form.moveDown')}
++                          type="text"
++                          size="small"
++                          icon={<ArrowDownOutlined aria-hidden />}
++                          disabled={index === subs.length - 1 || busyId === r.id}
++                          onClick={() => moveSub(r.id, 'down')}
++                        />
++                      </Space>
++                    ),
++                  },
++                  {
++                    title: t('pages.xray.outboundSub.colRemark'),
++                    key: 'remark',
++                    render: (_: unknown, r: OutboundSub) => (
++                      <div>
++                        <div>{r.remark || <em>{t('pages.xray.outboundSub.auto')}</em>}</div>
++                        {r.tagPrefix && (
++                          <div style={{ fontSize: 11, color: '#888' }}>{r.tagPrefix}</div>
++                        )}
++                      </div>
++                    ),
++                  },
++                  {
++                    title: t('pages.xray.Outbounds'),
++                    dataIndex: 'outboundCount',
++                    key: 'outboundCount',
++                    align: 'center',
++                    render: (v) => v ?? 0,
++                  },
++                  {
++                    title: t('status'),
++                    key: 'status',
++                    align: 'center',
++                    render: (_: unknown, r: OutboundSub) =>
++                      r.lastError ? (
++                        <Tooltip title={r.lastError}>
++                          <WarningOutlined style={{ color: '#e04141' }} aria-label={r.lastError} />
++                        </Tooltip>
++                      ) : (
++                        <Tooltip title={t('pages.xray.outboundSub.statusOk')}>
++                          <CheckCircleOutlined
++                            style={{ color: '#008771' }}
++                            aria-label={t('pages.xray.outboundSub.statusOk')}
++                          />
++                        </Tooltip>
++                      ),
++                  },
++                  {
++                    title: t('pages.xray.outboundSub.colLastFetch'),
++                    dataIndex: 'lastUpdated',
++                    key: 'lastUpdated',
++                    render: (v: number) =>
++                      v ? new Date(v * 1000).toLocaleString() : t('pages.xray.outboundSub.never'),
++                  },
++                  {
++                    title: t('pages.xray.outboundSub.colEnabled'),
++                    key: 'enabled',
++                    align: 'center',
++                    render: (_: unknown, r: OutboundSub) => (
++                      <Switch
++                        size="small"
++                        aria-label={t('pages.xray.outboundSub.colEnabled')}
++                        checked={!!r.enabled}
++                        loading={busyId === r.id}
++                        onChange={() => toggleEnabled(r)}
++                      />
++                    ),
++                  },
++                  {
++                    title: '',
++                    key: 'actions',
++                    render: (_: unknown, r: OutboundSub) => (
++                      <Space>
++                        <Button
++                          aria-label={t('edit')}
++                          size="small"
++                          icon={<EditOutlined aria-hidden />}
++                          onClick={() => openEditSub(r)}
++                          title={t('edit')}
++                        />
++                        <Button
++                          aria-label={t('pages.xray.outboundSub.refreshNow')}
++                          size="small"
++                          icon={<ReloadOutlined aria-hidden />}
++                          loading={refreshingId === r.id}
++                          onClick={() => refreshOne(r.id)}
++                          title={t('pages.xray.outboundSub.refreshNow')}
++                        />
++                        <Popconfirm
++                          title={t('pages.xray.outboundSub.deleteConfirm')}
++                          okText={t('delete')}
++                          cancelText={t('cancel')}
++                          onConfirm={() => deleteOne(r.id)}
++                        >
++                          <Button
++                            aria-label={t('delete')}
++                            size="small"
++                            danger
++                            icon={<DeleteOutlined aria-hidden />}
++                          />
++                        </Popconfirm>
++                      </Space>
++                    ),
++                  },
++                ]}
++              />
++            )}
++            <div style={{ marginTop: 8, fontSize: 12, color: '#666' }}>
++              {t('pages.xray.outboundSub.restartHint')}
++            </div>
++          </div>
++        </Space>
++      </Modal>
++    </>
++  );
++}
+diff --git a/frontend/src/pages/xray/outbounds/OutboundsTab.tsx b/frontend/src/pages/xray/outbounds/OutboundsTab.tsx
+index b53a86e..d740b2c 100644
+--- a/frontend/src/pages/xray/outbounds/OutboundsTab.tsx
++++ b/frontend/src/pages/xray/outbounds/OutboundsTab.tsx
+@@ -1,20 +1,15 @@
+-import { useCallback, useId, useMemo, useRef, useState } from 'react';
++import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+ import { useTranslation } from 'react-i18next';
+ import {
+   Button,
+   Col,
+   Dropdown,
+-  Form,
+-  Input,
+-  InputNumber,
+   Modal,
+   Popconfirm,
+   Radio,
+   Row,
+   Space,
+-  Switch,
+   Table,
+-  Tag,
+   Tooltip,
+   message,
+ } from 'antd';
+@@ -25,21 +20,11 @@ import {
+   MoreOutlined,
+   RetweetOutlined,
+   PlayCircleOutlined,
+-  ReloadOutlined,
+-  DeleteOutlined,
+-  EditOutlined,
+-  EyeOutlined,
+-  ArrowUpOutlined,
+-  ArrowDownOutlined,
+-  CheckCircleOutlined,
+-  WarningOutlined,
+   ExportOutlined,
+   ImportOutlined,
+ } from '@ant-design/icons';
+-
+ import { isOutboundProtocol } from '@/schemas/primitives';
+-import { HttpUtil } from '@/utils';
+-import { onNumber } from '@/utils/onNumber';
++import OutboundSubscriptionManager from './OutboundSubscriptionManager';
+ import PromptModal from '@/components/feedback/PromptModal';
+ import TextModal from '@/components/feedback/TextModal';
+ 
+@@ -63,25 +48,6 @@ import { useOutboundColumns } from './useOutboundColumns';
+ import OutboundCardList from './OutboundCardList';
+ import SubscriptionOutbounds from './SubscriptionOutbounds';
+ 
+-const defaultOutboundSubscriptionUserAgent = '3x-ui-outbound-sub/1.0';
+-
+-interface OutboundSub {
+-  id: number;
+-  remark?: string;
+-  url?: string;
+-  enabled?: boolean;
+-  allowPrivate?: boolean;
+-  allowInsecure?: boolean;
+-  userAgent?: string;
+-  prepend?: boolean;
+-  priority?: number;
+-  tagPrefix?: string;
+-  updateInterval?: number;
+-  lastUpdated?: number;
+-  lastError?: string;
+-  outboundCount?: number;
+-}
+-
+ interface OutboundsTabProps {
+   templateSettings: XraySettingsValue | null;
+   setTemplateSettings: SetTemplate;
+@@ -124,7 +90,6 @@ export default function OutboundsTab({
+   onRefreshXrayData,
+ }: OutboundsTabProps) {
+   const { t } = useTranslation();
+-  const uid = useId();
+   const [modal, modalContextHolder] = Modal.useModal();
+   const [messageApi, messageContextHolder] = message.useMessage();
+   const [testMode, setTestMode] = useState<OutboundTestMode>('tcp');
+@@ -133,39 +98,6 @@ export default function OutboundsTab({
+   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+   const [existingTags, setExistingTags] = useState<string[]>([]);
+ 
+-  // Subscription manager (CRUD + reorder + refresh + preview)
+-  const [subDrawerOpen, setSubDrawerOpen] = useState(false);
+-  const [subs, setSubs] = useState<OutboundSub[]>([]);
+-  const [subsLoading, setSubsLoading] = useState(false);
+-  const [newSub, setNewSub] = useState({
+-    remark: '',
+-    url: '',
+-    tagPrefix: '',
+-    userAgent: '',
+-    updateInterval: 600,
+-    enabled: true,
+-    allowPrivate: false,
+-    allowInsecure: false,
+-    prepend: false,
+-  });
+-  const [editingSubId, setEditingSubId] = useState<number | null>(null);
+-  const [savingSub, setSavingSub] = useState(false);
+-  const [refreshingId, setRefreshingId] = useState<number | null>(null);
+-  const [refreshingAll, setRefreshingAll] = useState(false);
+-  const [busyId, setBusyId] = useState<number | null>(null);
+-  const [previewing, setPreviewing] = useState(false);
+-  const [previewData, setPreviewData] = useState<{ tag?: string; protocol?: string }[] | null>(
+-    null,
+-  );
+-
+-  // Convenience: expose hours/minutes for the interval input
+-  const intervalHours = Math.floor((newSub.updateInterval || 600) / 3600);
+-  const intervalMinutes = Math.floor(((newSub.updateInterval || 600) % 3600) / 60);
+-  function setIntervalHM(h: number, m: number) {
+-    const secs = Math.max(60, (h || 0) * 3600 + (m || 0) * 60);
+-    setNewSub((prev) => ({ ...prev, updateInterval: secs }));
+-  }
+-
+   const outbounds = useMemo(
+     () => (templateSettings?.outbounds || []) as unknown as OutboundRow[],
+     [templateSettings?.outbounds],
+@@ -179,7 +111,9 @@ export default function OutboundsTab({
+     [outbounds],
+   );
+   const rowsRef = useRef<OutboundRow[]>([]);
+-  rowsRef.current = rows;
++  useLayoutEffect(() => {
++    rowsRef.current = rows;
++  }, [rows]);
+ 
+   const dialerProxyTags = useMemo(() => {
+     const tags = new Set<string>();
+@@ -215,10 +149,6 @@ export default function OutboundsTab({
+     setModalOpen(true);
+   }
+ 
+-  function openSubManager() {
+-    setSubDrawerOpen(true);
+-    loadSubs();
+-  }
+   function openEdit(idx: number) {
+     const target = originalOutboundIndex(rowsRef.current, idx);
+     setEditingOutbound((templateSettings?.outbounds || [])[target] as Record<string, unknown>);
+@@ -324,215 +254,6 @@ export default function OutboundsTab({
+     setImportOpen(false);
+   }
+ 
+-  // --- Subscription management (minimal inline UI) ---
+-  async function loadSubs() {
+-    setSubsLoading(true);
+-    try {
+-      const r = await HttpUtil.get('/panel/api/xray/outbound-subs');
+-      if (r?.success) setSubs(Array.isArray(r.obj) ? r.obj : []);
+-    } catch {
+-      messageApi.error(t('pages.xray.outboundSub.toastLoadFailed'));
+-    } finally {
+-      setSubsLoading(false);
+-    }
+-  }
+-  function subBody(src: {
+-    remark?: string;
+-    url?: string;
+-    tagPrefix?: string;
+-    userAgent?: string;
+-    updateInterval?: number;
+-    enabled?: boolean;
+-    allowPrivate?: boolean;
+-    allowInsecure?: boolean;
+-    prepend?: boolean;
+-  }) {
+-    return {
+-      remark: src.remark ?? '',
+-      url: src.url ?? '',
+-      tagPrefix: src.tagPrefix ?? '',
+-      userAgent: src.userAgent ?? '',
+-      updateInterval: src.updateInterval ?? 600,
+-      enabled: src.enabled ?? true,
+-      allowPrivate: src.allowPrivate ?? false,
+-      allowInsecure: src.allowInsecure ?? false,
+-      prepend: src.prepend ?? false,
+-    };
+-  }
+-  function resetSubForm() {
+-    setNewSub({
+-      remark: '',
+-      url: '',
+-      tagPrefix: '',
+-      userAgent: '',
+-      updateInterval: 600,
+-      enabled: true,
+-      allowPrivate: false,
+-      allowInsecure: false,
+-      prepend: false,
+-    });
+-    setEditingSubId(null);
+-    setPreviewData(null);
+-  }
+-  function openEditSub(sub: OutboundSub) {
+-    setNewSub({
+-      remark: sub.remark ?? '',
+-      url: sub.url ?? '',
+-      tagPrefix: sub.tagPrefix ?? '',
+-      userAgent: sub.userAgent ?? '',
+-      updateInterval: sub.updateInterval ?? 600,
+-      enabled: sub.enabled ?? true,
+-      allowPrivate: sub.allowPrivate ?? false,
+-      allowInsecure: sub.allowInsecure ?? false,
+-      prepend: sub.prepend ?? false,
+-    });
+-    setEditingSubId(sub.id);
+-    setPreviewData(null);
+-  }
+-  async function saveSub() {
+-    if (!newSub.url.trim()) {
+-      messageApi.warning(t('pages.xray.outboundSub.toastUrlRequired'));
+-      return;
+-    }
+-    setSavingSub(true);
+-    try {
+-      const url =
+-        editingSubId != null
+-          ? `/panel/api/xray/outbound-subs/${editingSubId}`
+-          : '/panel/api/xray/outbound-subs';
+-      const r = await HttpUtil.post<OutboundSub>(url, subBody(newSub));
+-      if (r?.success) {
+-        messageApi.success(
+-          t(
+-            editingSubId != null
+-              ? 'pages.xray.outboundSub.toastUpdated'
+-              : 'pages.xray.outboundSub.toastAdded',
+-          ),
+-        );
+-        const createdId = editingSubId == null ? r.obj?.id : undefined;
+-        resetSubForm();
+-        await loadSubs();
+-        if (createdId) await refreshOne(createdId);
+-        onRefreshXrayData?.();
+-      } else {
+-        messageApi.error(r?.msg || t('pages.xray.outboundSub.toastAddFailed'));
+-      }
+-    } catch {
+-      messageApi.error(t('pages.xray.outboundSub.toastAddFailed'));
+-    } finally {
+-      setSavingSub(false);
+-    }
+-  }
+-  async function previewSub() {
+-    if (!newSub.url.trim()) {
+-      messageApi.warning(t('pages.xray.outboundSub.toastUrlRequired'));
+-      return;
+-    }
+-    setPreviewing(true);
+-    setPreviewData(null);
+-    try {
+-      const r = await HttpUtil.post<{ tag?: string; protocol?: string }[]>(
+-        '/panel/api/xray/outbound-subs/parse',
+-        {
+-          url: newSub.url,
+-          userAgent: newSub.userAgent,
+-          allowPrivate: newSub.allowPrivate,
+-          allowInsecure: newSub.allowInsecure,
+-        },
+-      );
+-      if (r?.success && Array.isArray(r.obj)) {
+-        setPreviewData(r.obj);
+-        if (r.obj.length === 0) messageApi.info(t('pages.xray.outboundSub.previewEmpty'));
+-      } else {
+-        messageApi.error(r?.msg || t('pages.xray.outboundSub.previewEmpty'));
+-      }
+-    } catch {
+-      messageApi.error(t('pages.xray.outboundSub.previewEmpty'));
+-    } finally {
+-      setPreviewing(false);
+-    }
+-  }
+-  async function toggleEnabled(sub: OutboundSub) {
+-    setBusyId(sub.id);
+-    try {
+-      const r = await HttpUtil.post(
+-        `/panel/api/xray/outbound-subs/${sub.id}`,
+-        subBody({ ...sub, enabled: !sub.enabled }),
+-      );
+-      if (r?.success) {
+-        await loadSubs();
+-        onRefreshXrayData?.();
+-      } else {
+-        messageApi.error(r?.msg || t('pages.xray.outboundSub.toastAddFailed'));
+-      }
+-    } catch {
+-      messageApi.error(t('pages.xray.outboundSub.toastAddFailed'));
+-    } finally {
+-      setBusyId(null);
+-    }
+-  }
+-  async function moveSub(id: number, dir: 'up' | 'down') {
+-    setBusyId(id);
+-    try {
+-      const r = await HttpUtil.post(`/panel/api/xray/outbound-subs/${id}/move`, { dir });
+-      if (r?.success) {
+-        await loadSubs();
+-        onRefreshXrayData?.();
+-      }
+-    } catch {
+-      /* ignore */
+-    } finally {
+-      setBusyId(null);
+-    }
+-  }
+-  async function refreshOne(id: number) {
+-    setRefreshingId(id);
+-    try {
+-      const r = await HttpUtil.post(`/panel/api/xray/outbound-subs/${id}/refresh`);
+-      if (r?.success) {
+-        messageApi.success(t('pages.xray.outboundSub.toastRefreshed'));
+-        await loadSubs();
+-        onRefreshXrayData?.();
+-      } else {
+-        messageApi.error(r?.msg || t('pages.xray.outboundSub.toastRefreshFailed'));
+-      }
+-    } catch {
+-      messageApi.error(t('pages.xray.outboundSub.toastRefreshFailed'));
+-    } finally {
+-      setRefreshingId(null);
+-    }
+-  }
+-  async function refreshAllSubs() {
+-    if (subs.length === 0) return;
+-    setRefreshingAll(true);
+-    try {
+-      for (const s of subs) {
+-        try {
+-          await HttpUtil.post(`/panel/api/xray/outbound-subs/${s.id}/refresh`);
+-        } catch {
+-          /* continue */
+-        }
+-      }
+-      messageApi.success(t('pages.xray.outboundSub.toastRefreshed'));
+-      await loadSubs();
+-      onRefreshXrayData?.();
+-    } finally {
+-      setRefreshingAll(false);
+-    }
+-  }
+-  async function deleteOne(id: number) {
+-    try {
+-      const r = await HttpUtil.post(`/panel/api/xray/outbound-subs/${id}/del`);
+-      if (r?.success) {
+-        messageApi.success(t('pages.xray.outboundSub.toastDeleted'));
+-        await loadSubs();
+-        onRefreshXrayData?.();
+-      }
+-    } catch {
+-      messageApi.error(t('pages.xray.outboundSub.toastDeleteFailed'));
+-    }
+-  }
+-
+   const columns = useOutboundColumns({
+     testMode,
+     rows,
+@@ -558,9 +279,10 @@ export default function OutboundsTab({
+               <Button type="primary" icon={<PlusOutlined aria-hidden />} onClick={openAdd}>
+                 {!isMobile && t('pages.xray.Outbounds')}
+               </Button>
+-              <Button icon={<CloudOutlined aria-hidden />} onClick={openSubManager}>
+-                {t('pages.xray.outboundSub.manage')}
+-              </Button>
++              <OutboundSubscriptionManager
++                isMobile={isMobile}
++                onRefreshXrayData={onRefreshXrayData}
++              />
+               <Dropdown
+                 trigger={['click']}
+                 menu={{
+@@ -710,341 +432,6 @@ export default function OutboundsTab({
+           />
+         )}
+       </Space>
+-
+-      <Modal
+-        title={t('pages.xray.outboundSub.title')}
+-        open={subDrawerOpen}
+-        onCancel={() => setSubDrawerOpen(false)}
+-        footer={null}
+-        width={isMobile ? '100%' : 640}
+-        destroyOnHidden
+-      >
+-        <Space orientation="vertical" style={{ width: '100%' }} size="large">
+-          <div>
+-            {editingSubId != null && (
+-              <div style={{ marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
+-                <Tag color="blue">{t('edit')}</Tag>
+-                <span style={{ fontWeight: 600 }}>{newSub.remark || newSub.url}</span>
+-              </div>
+-            )}
+-            <Form layout="vertical" size="small">
+-              <Form.Item label={t('pages.xray.outboundSub.remark')} htmlFor={`${uid}-remark`}>
+-                <Input
+-                  id={`${uid}-remark`}
+-                  value={newSub.remark}
+-                  onChange={(e) => setNewSub({ ...newSub, remark: e.target.value })}
+-                  placeholder={t('pages.xray.outboundSub.remarkPlaceholder')}
+-                />
+-              </Form.Item>
+-              <Form.Item label={t('pages.xray.outboundSub.url')} htmlFor={`${uid}-url`} required>
+-                <Input
+-                  id={`${uid}-url`}
+-                  value={newSub.url}
+-                  onChange={(e) => setNewSub({ ...newSub, url: e.target.value })}
+-                  placeholder={t('pages.xray.outboundSub.urlPlaceholder')}
+-                />
+-              </Form.Item>
+-              <Form.Item label={t('pages.xray.outboundSub.tagPrefix')} htmlFor={`${uid}-tagPrefix`}>
+-                <Input
+-                  id={`${uid}-tagPrefix`}
+-                  value={newSub.tagPrefix}
+-                  onChange={(e) => setNewSub({ ...newSub, tagPrefix: e.target.value })}
+-                  placeholder={t('pages.xray.outboundSub.tagPrefixPlaceholder')}
+-                />
+-              </Form.Item>
+-              <Form.Item label={t('pages.xray.outboundSub.userAgent')} htmlFor={`${uid}-userAgent`}>
+-                <Input
+-                  id={`${uid}-userAgent`}
+-                  value={newSub.userAgent}
+-                  onChange={(e) => setNewSub({ ...newSub, userAgent: e.target.value })}
+-                  placeholder={defaultOutboundSubscriptionUserAgent}
+-                />
+-              </Form.Item>
+-              <Form.Item label={t('pages.xray.outboundSub.interval')} htmlFor={`${uid}-interval`}>
+-                <Space>
+-                  <InputNumber
+-                    id={`${uid}-interval`}
+-                    min={0}
+-                    value={intervalHours}
+-                    onChange={onNumber((v) => setIntervalHM(v, intervalMinutes))}
+-                    style={{ width: 80 }}
+-                  />{' '}
+-                  {t('pages.xray.outboundSub.hours')}
+-                  <InputNumber
+-                    aria-label={t('pages.xray.outboundSub.minutes')}
+-                    min={0}
+-                    max={59}
+-                    value={intervalMinutes}
+-                    onChange={onNumber((v) => setIntervalHM(intervalHours, v))}
+-                    style={{ width: 80 }}
+-                  />{' '}
+-                  {t('pages.xray.outboundSub.minutes')}
+-                </Space>
+-                <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>
+-                  {t('pages.xray.outboundSub.intervalHint')}
+-                </div>
+-              </Form.Item>
+-              <Form.Item label={t('pages.xray.outboundSub.enabled')} htmlFor={`${uid}-enabled`}>
+-                <Switch
+-                  id={`${uid}-enabled`}
+-                  checked={newSub.enabled}
+-                  onChange={(v) => setNewSub({ ...newSub, enabled: v })}
+-                />
+-              </Form.Item>
+-              <Form.Item
+-                label={t('pages.xray.outboundSub.allowPrivate')}
+-                htmlFor={`${uid}-allowPrivate`}
+-              >
+-                <Switch
+-                  id={`${uid}-allowPrivate`}
+-                  checked={newSub.allowPrivate}
+-                  onChange={(v) => setNewSub({ ...newSub, allowPrivate: v })}
+-                />
+-                <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>
+-                  {t('pages.xray.outboundSub.allowPrivateHint')}
+-                </div>
+-              </Form.Item>
+-              <Form.Item
+-                label={t('pages.hosts.fields.allowInsecure')}
+-                htmlFor={`${uid}-allowInsecure`}
+-              >
+-                <Switch
+-                  id={`${uid}-allowInsecure`}
+-                  checked={newSub.allowInsecure}
+-                  onChange={(v) => setNewSub({ ...newSub, allowInsecure: v })}
+-                />
+-                <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>
+-                  {t('pages.hosts.hints.allowInsecure')}
+-                </div>
+-              </Form.Item>
+-              <Form.Item label={t('pages.xray.outboundSub.prepend')} htmlFor={`${uid}-prepend`}>
+-                <Switch
+-                  id={`${uid}-prepend`}
+-                  checked={newSub.prepend}
+-                  onChange={(v) => setNewSub({ ...newSub, prepend: v })}
+-                />
+-                <div style={{ fontSize: 12, color: '#888', marginTop: 4 }}>
+-                  {t('pages.xray.outboundSub.prependHint')}
+-                </div>
+-              </Form.Item>
+-              <Space wrap>
+-                <Button
+-                  type="primary"
+-                  onClick={saveSub}
+-                  loading={savingSub}
+-                  icon={
+-                    editingSubId != null ? (
+-                      <EditOutlined aria-hidden />
+-                    ) : (
+-                      <PlusOutlined aria-hidden />
+-                    )
+-                  }
+-                >
+-                  {editingSubId != null ? t('save') : t('pages.xray.outboundSub.addButton')}
+-                </Button>
+-                <Button
+-                  onClick={previewSub}
+-                  loading={previewing}
+-                  icon={<EyeOutlined aria-hidden />}
+-                >
+-                  {t('pages.xray.outboundSub.preview')}
+-                </Button>
+-                {editingSubId != null && <Button onClick={resetSubForm}>{t('cancel')}</Button>}
+-              </Space>
+-              {previewData && previewData.length > 0 && (
+-                <div style={{ marginTop: 8 }}>
+-                  <div style={{ fontSize: 12, color: '#888', marginBottom: 4 }}>
+-                    {previewData.length} · {t('pages.xray.Outbounds')}
+-                  </div>
+-                  <div
+-                    style={{
+-                      display: 'flex',
+-                      flexWrap: 'wrap',
+-                      gap: 4,
+-                      maxHeight: 120,
+-                      overflow: 'auto',
+-                    }}
+-                  >
+-                    {previewData.map((o, i) => (
+-                      <Tag key={i}>
+-                        {o?.tag || '—'}
+-                        {o?.protocol ? ` · ${o.protocol}` : ''}
+-                      </Tag>
+-                    ))}
+-                  </div>
+-                </div>
+-              )}
+-            </Form>
+-          </div>
+-
+-          <div>
+-            <div
+-              style={{
+-                fontWeight: 600,
+-                marginBottom: 8,
+-                display: 'flex',
+-                alignItems: 'center',
+-                gap: 8,
+-              }}
+-            >
+-              {t('pages.xray.outboundSub.active')}
+-              <Button
+-                aria-label={t('refresh')}
+-                size="small"
+-                icon={<ReloadOutlined aria-hidden />}
+-                onClick={loadSubs}
+-                loading={subsLoading}
+-              />
+-              {subs.length > 0 && (
+-                <Button
+-                  size="small"
+-                  type="primary"
+-                  icon={<ReloadOutlined aria-hidden />}
+-                  onClick={refreshAllSubs}
+-                  loading={refreshingAll}
+-                >
+-                  {t('pages.xray.outboundSub.refreshAll')}
+-                </Button>
+-              )}
+-            </div>
+-            {subs.length === 0 ? (
+-              <div style={{ color: '#888' }}>{t('pages.xray.outboundSub.empty')}</div>
+-            ) : (
+-              <Table
+-                size="small"
+-                dataSource={subs}
+-                rowKey={(r) => r.id}
+-                pagination={false}
+-                scroll={{ x: true }}
+-                columns={[
+-                  {
+-                    title: '',
+-                    key: 'order',
+-                    width: 56,
+-                    render: (_: unknown, r: OutboundSub, index: number) => (
+-                      <Space size={0}>
+-                        <Button
+-                          aria-label={t('pages.inbounds.form.moveUp')}
+-                          type="text"
+-                          size="small"
+-                          icon={<ArrowUpOutlined aria-hidden />}
+-                          disabled={index === 0 || busyId === r.id}
+-                          onClick={() => moveSub(r.id, 'up')}
+-                        />
+-                        <Button
+-                          aria-label={t('pages.inbounds.form.moveDown')}
+-                          type="text"
+-                          size="small"
+-                          icon={<ArrowDownOutlined aria-hidden />}
+-                          disabled={index === subs.length - 1 || busyId === r.id}
+-                          onClick={() => moveSub(r.id, 'down')}
+-                        />
+-                      </Space>
+-                    ),
+-                  },
+-                  {
+-                    title: t('pages.xray.outboundSub.colRemark'),
+-                    key: 'remark',
+-                    render: (_: unknown, r: OutboundSub) => (
+-                      <div>
+-                        <div>{r.remark || <em>{t('pages.xray.outboundSub.auto')}</em>}</div>
+-                        {r.tagPrefix && (
+-                          <div style={{ fontSize: 11, color: '#888' }}>{r.tagPrefix}</div>
+-                        )}
+-                      </div>
+-                    ),
+-                  },
+-                  {
+-                    title: t('pages.xray.Outbounds'),
+-                    dataIndex: 'outboundCount',
+-                    key: 'outboundCount',
+-                    align: 'center',
+-                    render: (v) => v ?? 0,
+-                  },
+-                  {
+-                    title: t('status'),
+-                    key: 'status',
+-                    align: 'center',
+-                    render: (_: unknown, r: OutboundSub) =>
+-                      r.lastError ? (
+-                        <Tooltip title={r.lastError}>
+-                          <WarningOutlined style={{ color: '#e04141' }} aria-label={r.lastError} />
+-                        </Tooltip>
+-                      ) : (
+-                        <Tooltip title={t('pages.xray.outboundSub.statusOk')}>
+-                          <CheckCircleOutlined
+-                            style={{ color: '#008771' }}
+-                            aria-label={t('pages.xray.outboundSub.statusOk')}
+-                          />
+-                        </Tooltip>
+-                      ),
+-                  },
+-                  {
+-                    title: t('pages.xray.outboundSub.colLastFetch'),
+-                    dataIndex: 'lastUpdated',
+-                    key: 'lastUpdated',
+-                    render: (v: number) =>
+-                      v ? new Date(v * 1000).toLocaleString() : t('pages.xray.outboundSub.never'),
+-                  },
+-                  {
+-                    title: t('pages.xray.outboundSub.colEnabled'),
+-                    key: 'enabled',
+-                    align: 'center',
+-                    render: (_: unknown, r: OutboundSub) => (
+-                      <Switch
+-                        size="small"
+-                        aria-label={t('pages.xray.outboundSub.colEnabled')}
+-                        checked={!!r.enabled}
+-                        loading={busyId === r.id}
+-                        onChange={() => toggleEnabled(r)}
+-                      />
+-                    ),
+-                  },
+-                  {
+-                    title: '',
+-                    key: 'actions',
+-                    render: (_: unknown, r: OutboundSub) => (
+-                      <Space>
+-                        <Button
+-                          aria-label={t('edit')}
+-                          size="small"
+-                          icon={<EditOutlined aria-hidden />}
+-                          onClick={() => openEditSub(r)}
+-                          title={t('edit')}
+-                        />
+-                        <Button
+-                          aria-label={t('pages.xray.outboundSub.refreshNow')}
+-                          size="small"
+-                          icon={<ReloadOutlined aria-hidden />}
+-                          loading={refreshingId === r.id}
+-                          onClick={() => refreshOne(r.id)}
+-                          title={t('pages.xray.outboundSub.refreshNow')}
+-                        />
+-                        <Popconfirm
+-                          title={t('pages.xray.outboundSub.deleteConfirm')}
+-                          okText={t('delete')}
+-                          cancelText={t('cancel')}
+-                          onConfirm={() => deleteOne(r.id)}
+-                        >
+-                          <Button
+-                            aria-label={t('delete')}
+-                            size="small"
+-                            danger
+-                            icon={<DeleteOutlined aria-hidden />}
+-                          />
+-                        </Popconfirm>
+-                      </Space>
+-                    ),
+-                  },
+-                ]}
+-              />
+-            )}
+-            <div style={{ marginTop: 8, fontSize: 12, color: '#666' }}>
+-              {t('pages.xray.outboundSub.restartHint')}
+-            </div>
+-          </div>
+-        </Space>
+-      </Modal>
+     </>
+   );
+ }
+diff --git a/frontend/src/schemas/forms/inbound-form.ts b/frontend/src/schemas/forms/inbound-form.ts
+index 02af826..4cce0d4 100644
+--- a/frontend/src/schemas/forms/inbound-form.ts
++++ b/frontend/src/schemas/forms/inbound-form.ts
+@@ -80,6 +80,10 @@ export const InboundDbFieldsSchema = z.object({
+   nodeId: z.number().int().nullable().optional(),
+   shareAddrStrategy: ShareAddrStrategySchema.default('node'),
+   shareAddr: z.string().default(''),
++  jsonDescription: z
++    .string()
++    .refine((v) => Array.from(v).length <= 30)
++    .default(''),
+   subSortIndex: z.number().int().default(1),
+   excludeFromSub: z.boolean().default(false),
+   disableFlow: z.boolean().default(false),
+diff --git a/frontend/src/schemas/subBalancer.ts b/frontend/src/schemas/subBalancer.ts
+index ebd5aa9..f1ec011 100644
+--- a/frontend/src/schemas/subBalancer.ts
++++ b/frontend/src/schemas/subBalancer.ts
+@@ -6,7 +6,10 @@ export type SubBalancerStrategy = z.infer<typeof SubBalancerStrategySchema>;
+ export const SubBalancerSchema = z.object({
+   id: z.number(),
+   remark: z.string(),
++  jsonDescription: z.string().optional(),
+   strategy: SubBalancerStrategySchema,
++  externalWeights: z.record(z.string(), z.number().positive()).optional(),
++  outboundSubscriptionIds: z.array(z.number().int().positive()).optional(),
+   inboundIds: z.array(z.number()),
+   memberWeights: z.record(z.string(), z.number()).nullish(),
+   sortOrder: z.number(),
+@@ -18,29 +21,39 @@ export type SubBalancer = z.infer<typeof SubBalancerSchema>;
+ 
+ export const SubBalancerListSchema = z.array(SubBalancerSchema);
+ 
+-export const SubBalancerFormSchema = z.object({
+-  remark: z
+-    .string()
+-    .trim()
+-    .min(1, 'pages.settings.subBalancers.errRemarkRequired')
+-    .max(256, 'pages.settings.subBalancers.errRemarkRequired'),
+-  strategy: SubBalancerStrategySchema,
+-  inboundIds: z
+-    .array(z.number().int().positive())
+-    .min(1, 'pages.settings.subBalancers.errInboundsRequired'),
+-  // inboundId (stringified) -> leastLoad weight; absent members weigh 1.0.
+-  memberWeights: z
+-    .record(
+-      z.string(),
+-      z
+-        .number({ error: 'pages.settings.subBalancers.errWeightPositive' })
+-        .positive('pages.settings.subBalancers.errWeightPositive'),
+-    )
+-    .optional(),
+-  sortOrder: z
+-    .number({ error: 'pages.settings.subBalancers.errSortOrder' })
+-    .int('pages.settings.subBalancers.errSortOrder')
+-    .min(1, 'pages.settings.subBalancers.errSortOrder'),
+-  enabled: z.boolean(),
+-});
++export const SubBalancerFormSchema = z
++  .object({
++    jsonDescription: z
++      .string()
++      .trim()
++      .refine((v) => Array.from(v).length <= 30)
++      .optional(),
++    remark: z
++      .string()
++      .trim()
++      .min(1, 'pages.settings.subBalancers.errRemarkRequired')
++      .max(256, 'pages.settings.subBalancers.errRemarkRequired'),
++    strategy: SubBalancerStrategySchema,
++    externalWeights: z.record(z.string(), z.number().positive()).optional(),
++    outboundSubscriptionIds: z.array(z.number().int().positive()).optional(),
++    inboundIds: z.array(z.number().int().positive()),
++    // inboundId (stringified) -> leastLoad weight; absent members weigh 1.0.
++    memberWeights: z
++      .record(
++        z.string(),
++        z
++          .number({ error: 'pages.settings.subBalancers.errWeightPositive' })
++          .positive('pages.settings.subBalancers.errWeightPositive'),
++      )
++      .optional(),
++    sortOrder: z
++      .number({ error: 'pages.settings.subBalancers.errSortOrder' })
++      .int('pages.settings.subBalancers.errSortOrder')
++      .min(1, 'pages.settings.subBalancers.errSortOrder'),
++    enabled: z.boolean(),
++  })
++  .refine((v) => !v.enabled || v.inboundIds.length || v.outboundSubscriptionIds?.length, {
++    path: ['inboundIds'],
++    message: 'pages.settings.subBalancers.errInboundsRequired',
++  });
+ export type SubBalancerFormValues = z.infer<typeof SubBalancerFormSchema>;
+diff --git a/frontend/src/test/inbound-form-adapter.test.ts b/frontend/src/test/inbound-form-adapter.test.ts
+index c0180a6..7b84cb5 100644
+--- a/frontend/src/test/inbound-form-adapter.test.ts
++++ b/frontend/src/test/inbound-form-adapter.test.ts
+@@ -352,6 +352,18 @@ describe('disableFlow', () => {
+   });
+ });
+ 
++it('round trips the JSON description independently from the remark', () => {
++  const values = rawInboundToFormValues({ ...vlessRow, jsonDescription: ' Для игр ' });
++  expect(formValuesToWirePayload(values).jsonDescription).toBe('Для игр');
++  expect(formValuesToWirePayload({ ...values, jsonDescription: '' }).jsonDescription).toBe('');
++  expect(
++    InboundDbFieldsSchema.partial().safeParse({ jsonDescription: '🔥'.repeat(30) }).success,
++  ).toBe(true);
++  expect(
++    InboundDbFieldsSchema.partial().safeParse({ jsonDescription: 'Я'.repeat(31) }).success,
++  ).toBe(false);
++});
++
+ describe('subSortIndex', () => {
+   it('rawInboundToFormValues defaults to 1 when field is absent', () => {
+     const values = rawInboundToFormValues({ ...vlessRow, subSortIndex: undefined });
+diff --git a/frontend/src/test/inbound-form-modal.test.tsx b/frontend/src/test/inbound-form-modal.test.tsx
+index 29c6ae1..68af9c2 100644
+--- a/frontend/src/test/inbound-form-modal.test.tsx
++++ b/frontend/src/test/inbound-form-modal.test.tsx
+@@ -99,11 +99,12 @@ function cloneLikeVlessInbound(target: string) {
+   });
+ }
+ 
+-function renderCloneLikeEdit(dbInbound: DBInbound) {
++function renderCloneLikeEdit(dbInbound: DBInbound, jsonEnabled = false) {
+   renderWithProviders(
+     <InboundFormModal
+       open
+       mode="edit"
++      jsonEnabled={jsonEnabled}
+       dbInbound={dbInbound}
+       dbInbounds={[dbInbound]}
+       availableNodes={[]}
+@@ -114,6 +115,19 @@ function renderCloneLikeEdit(dbInbound: DBInbound) {
+ }
+ 
+ describe('InboundFormModal', () => {
++  it('shows the JSON description below the remark only for JSON subscriptions', async () => {
++    const inbound = cloneLikeVlessInbound('example.com:443');
++    inbound.jsonDescription = 'Для игр';
++    renderCloneLikeEdit(inbound);
++    expect(screen.queryByDisplayValue('Для игр')).toBeNull();
++    cleanup();
++    renderCloneLikeEdit(inbound, true);
++    const input = await screen.findByDisplayValue('Для игр');
++    expect(input.closest('.ant-form-item')?.textContent).toContain('JSON');
++    fireEvent.change(input, { target: { value: 'Игры и видео' } });
++    expect(screen.getByDisplayValue('Игры и видео')).toBe(input);
++  });
++
+   it('renders add mode without crashing', () => {
+     renderModal();
+     expect(document.querySelector('.ant-modal')).toBeTruthy();
+diff --git a/frontend/src/test/openapi-request-bodies.test.ts b/frontend/src/test/openapi-request-bodies.test.ts
+index 86c41d2..4c57539 100644
+--- a/frontend/src/test/openapi-request-bodies.test.ts
++++ b/frontend/src/test/openapi-request-bodies.test.ts
+@@ -72,8 +72,13 @@ describe('generated OpenAPI request bodies', () => {
+     const balancerUpdate = requestBody('/panel/api/sub-balancers/{id}').content[
+       'application/x-www-form-urlencoded'
+     ];
+-    expect(balancerUpdate.schema.required).toEqual(['remark', 'inboundIds']);
++    expect(balancerUpdate.schema.required).toEqual(['remark']);
+     expect(balancerUpdate.encoding?.inboundIds).toEqual({ style: 'form', explode: true });
++    expect(balancerUpdate.encoding?.outboundSubscriptionIds).toEqual({
++      style: 'form',
++      explode: true,
++    });
++    expect(balancerUpdate.encoding?.externalWeights).toEqual({ contentType: 'application/json' });
+     expect(balancerUpdate.encoding?.memberWeights).toEqual({ contentType: 'application/json' });
+ 
+     const inboundUpdate = requestBody('/panel/api/inbounds/update/{id}').content[
+diff --git a/frontend/src/test/sub-balancer-form-modal.test.tsx b/frontend/src/test/sub-balancer-form-modal.test.tsx
+index f334e31..08d4f19 100644
+--- a/frontend/src/test/sub-balancer-form-modal.test.tsx
++++ b/frontend/src/test/sub-balancer-form-modal.test.tsx
+@@ -5,6 +5,24 @@ import SubBalancerFormModal from '@/pages/settings/SubBalancerFormModal';
+ import type { SubBalancer } from '@/schemas/subBalancer';
+ import { renderWithProviders } from './test-utils';
+ 
++vi.mock('@/utils', async (importOriginal) => ({
++  ...(await importOriginal<typeof import('@/utils')>()),
++  HttpUtil: {
++    get: async () => ({
++      success: true,
++      obj: [
++        {
++          id: 4,
++          remark: 'Remote pool',
++          enabled: true,
++          outboundCount: 123,
++          nodes: [{ key: 's4_abc', tag: 'Finland', protocol: 'vless' }],
++        },
++      ],
++    }),
++  },
++}));
++
+ vi.mock('@/api/queries/useInboundOptions', () => ({
+   useInboundOptions: () => ({
+     data: [
+@@ -114,10 +132,60 @@ describe('SubBalancerFormModal', () => {
+     });
+   });
+ 
++  it('adds a whole outbound subscription alongside the local inbound', async () => {
++    const { onConfirm } = renderModal(null);
++    fireEvent.change(remarkInput(), { target: { value: 'mixed' } });
++    const remote = document.querySelectorAll('.ant-select-multiple')[0];
++    fireEvent.mouseDown(remote);
++    const option = await waitFor(() => {
++      const match = Array.from(document.querySelectorAll('.ant-select-item-option')).find((o) =>
++        o.textContent?.includes('Remote pool (123)'),
++      );
++      expect(match).toBeTruthy();
++      return match!;
++    });
++    fireEvent.click(option);
++    fireEvent.keyDown(remote, { key: 'Escape' });
++    selectInbound('First');
++    fireEvent.click(primaryButton());
++    await waitFor(() =>
++      expect(onConfirm).toHaveBeenCalledWith(
++        expect.objectContaining({ inboundIds: [1], outboundSubscriptionIds: [4] }),
++      ),
++    );
++  });
++
++  it('keeps hidden costs and edits an external-only profile in one picker', async () => {
++    const { onConfirm } = renderModal({
++      id: 9,
++      remark: 'external',
++      strategy: 'leastLoad',
++      inboundIds: [],
++      outboundSubscriptionIds: [4],
++      externalWeights: { s4_old: 2, s4_abc: 0.5 },
++      enabled: true,
++      sortOrder: 1,
++    });
++    await waitFor(() => expect(weightInputs()).toHaveLength(1));
++    expect(weightInputs()[0].value).toBe('0.5');
++    fireEvent.change(weightInputs()[0], { target: { value: '0.3' } });
++    fireEvent.click(primaryButton());
++    await waitFor(() =>
++      expect(onConfirm).toHaveBeenCalledWith(
++        expect.objectContaining({
++          inboundIds: [],
++          outboundSubscriptionIds: [4],
++          externalWeights: { s4_old: 2, s4_abc: 0.3 },
++        }),
++      ),
++    );
++  });
++
+   it('seeds the form from the edited balancer', async () => {
+     const { onConfirm } = renderModal({
+       id: 7,
+       remark: 'existing',
++      outboundSubscriptionIds: [4, 7],
+       strategy: 'leastPing',
+       inboundIds: [2],
+       sortOrder: 3,
+@@ -128,6 +196,7 @@ describe('SubBalancerFormModal', () => {
+     await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
+     expect(onConfirm).toHaveBeenCalledWith({
+       remark: 'existing',
++      outboundSubscriptionIds: [4, 7],
+       strategy: 'leastPing',
+       inboundIds: [2],
+       sortOrder: 3,
+@@ -139,7 +208,7 @@ describe('SubBalancerFormModal', () => {
+   // silently stop the balancer document from being emitted (#5645).
+   it('hides disabled inbounds from the member picker', () => {
+     renderModal(null);
+-    expect(inboundOptionTitles()).toEqual(['First', 'Second']);
++    expect(inboundOptionTitles()).not.toContain('Disabled');
+   });
+ 
+   it('keeps an already-selected disabled inbound visible when editing', () => {
+@@ -206,3 +275,51 @@ describe('SubBalancerFormModal', () => {
+     expect(weightInputs()[0].value).toBe('1.5');
+   });
+ });
++
++describe('detaching a saved subscription', () => {
++  for (const ids of [[1], []]) {
++    it('saves after removing the last source with ' + ids.length + ' local members', async () => {
++      const { onConfirm } = renderModal({
++        id: 9,
++        remark: 'mixed',
++        strategy: 'leastLoad',
++        inboundIds: ids,
++        outboundSubscriptionIds: [4],
++        sortOrder: 1,
++        enabled: true,
++      });
++      await waitFor(() => expect(weightInputs()).toHaveLength(ids.length + 1));
++      const picker = document.querySelector('.ant-select-multiple')!;
++      fireEvent.mouseDown(picker);
++      const option = Array.from(document.querySelectorAll('.ant-select-item-option')).find((o) =>
++        o.textContent?.includes('Remote pool'),
++      )!;
++      fireEvent.click(option);
++      fireEvent.keyDown(picker, { key: 'Escape' });
++      await waitFor(() => expect(weightInputs()).toHaveLength(ids.length));
++      fireEvent.click(primaryButton());
++      await waitFor(() => expect(onConfirm).toHaveBeenCalledOnce());
++      const saved = onConfirm.mock.calls[0][0];
++      expect(saved.outboundSubscriptionIds ?? []).toEqual([]);
++      expect(saved.inboundIds).toEqual(ids);
++      expect(saved.enabled).toBe(ids.length > 0);
++    });
++  }
++});
++it('clears the JSON description on an existing balancer', async () => {
++  const { onConfirm } = renderModal({
++    id: 9,
++    remark: 'mixed',
++    jsonDescription: 'Для игр',
++    strategy: 'random',
++    inboundIds: [1],
++    sortOrder: 1,
++    enabled: true,
++  });
++  const input = Array.from(document.querySelectorAll('input')).find((i) => i.value === 'Для игр')!;
++  fireEvent.change(input, { target: { value: '' } });
++  fireEvent.click(primaryButton());
++  await waitFor(() =>
++    expect(onConfirm).toHaveBeenCalledWith(expect.objectContaining({ jsonDescription: '' })),
++  );
++});
+diff --git a/internal/database/model/model.go b/internal/database/model/model.go
+index ec84a53..608392f 100644
+--- a/internal/database/model/model.go
++++ b/internal/database/model/model.go
+@@ -4,6 +4,7 @@ package model
+ import (
+ 	"bytes"
+ 	"crypto/rand"
++	"crypto/sha256"
+ 	"encoding/hex"
+ 	"encoding/json"
+ 	"fmt"
+@@ -50,12 +51,13 @@ type User struct {
+ 
+ // Inbound represents an Xray inbound configuration with traffic statistics and settings.
+ type Inbound struct {
+-	Id                   int                  `json:"id" form:"id" gorm:"primaryKey;autoIncrement" example:"1"`                                                                                                     // Unique identifier
+-	UserId               int                  `json:"-"`                                                                                                                                                            // Associated user ID
+-	Up                   int64                `json:"up" form:"up"`                                                                                                                                                 // Upload traffic in bytes
+-	Down                 int64                `json:"down" form:"down"`                                                                                                                                             // Download traffic in bytes
+-	Total                int64                `json:"total" form:"total"`                                                                                                                                           // Total traffic limit in bytes
+-	Remark               string               `json:"remark" form:"remark" example:"VLESS-443"`                                                                                                                     // Human-readable remark
++	Id                   int                  `json:"id" form:"id" gorm:"primaryKey;autoIncrement" example:"1"` // Unique identifier
++	UserId               int                  `json:"-"`                                                        // Associated user ID
++	Up                   int64                `json:"up" form:"up"`                                             // Upload traffic in bytes
++	Down                 int64                `json:"down" form:"down"`                                         // Download traffic in bytes
++	Total                int64                `json:"total" form:"total"`                                       // Total traffic limit in bytes
++	Remark               string               `json:"remark" form:"remark" example:"VLESS-443"`                 // Human-readable remark
++	JsonDescription      *string              `json:"jsonDescription,omitempty" form:"jsonDescription" gorm:"column:json_description" validate:"omitempty,max=30"`
+ 	SubSortIndex         int                  `json:"subSortIndex" form:"subSortIndex" gorm:"default:1" validate:"omitempty" example:"1"`                                                                           // Sort order of this inbound's links in subscription output only (lower first; negatives allowed; 0/omitted → 1; ties by id)
+ 	ExcludeFromSub       bool                 `json:"excludeFromSub" form:"excludeFromSub" gorm:"column:exclude_from_sub;default:false" example:"false"`                                                            // Whether to omit this inbound from subscription output while keeping it operational
+ 	Enable               bool                 `json:"enable" form:"enable" gorm:"index:idx_enable_traffic_reset,priority:1" example:"true"`                                                                         // Whether the inbound is enabled
+@@ -1444,33 +1446,56 @@ func EffectiveClientHostRuleIds(c Client) []int {
+ }
+ 
+ type OutboundSubscription struct {
+-	Id                   int    `json:"id" form:"id" gorm:"primaryKey;autoIncrement"`
+-	Remark               string `json:"remark" form:"remark"`
+-	Url                  string `json:"url" form:"url"`
+-	Enabled              bool   `json:"enabled" form:"enabled" gorm:"default:true"`
+-	AllowPrivate         bool   `json:"allowPrivate" form:"allowPrivate" gorm:"default:false"`
+-	AllowInsecure        bool   `json:"allowInsecure" form:"allowInsecure" gorm:"default:false"`
+-	UserAgent            string `json:"userAgent" form:"userAgent"`
+-	TagPrefix            string `json:"tagPrefix" form:"tagPrefix"`
+-	UpdateInterval       int    `json:"updateInterval" form:"updateInterval" gorm:"default:600"` // seconds between refreshes
+-	Priority             int    `json:"priority" form:"priority" gorm:"default:0"`               // order among subscriptions in the merged outbounds (lower = earlier)
+-	Prepend              bool   `json:"prepend" form:"prepend" gorm:"default:false"`             // place this subscription's outbounds before the manual template outbounds
+-	LastUpdated          int64  `json:"lastUpdated" form:"lastUpdated"`
+-	LastError            string `json:"lastError" form:"lastError"`
+-	LastFetchedOutbounds string `json:"lastFetchedOutbounds" form:"lastFetchedOutbounds" gorm:"type:text"`
+-	LinkIdentities       string `json:"-" gorm:"type:text;column:link_identities"`
+-	CreatedAt            int64  `json:"createdAt" gorm:"autoCreateTime:milli"`
+-	UpdatedAt            int64  `json:"updatedAt" gorm:"autoUpdateTime:milli"`
+-	OutboundCount        int    `json:"outboundCount" gorm:"-"`
++	Nodes                []SubscriptionNode `json:"nodes,omitempty" gorm:"-"`
++	Id                   int                `json:"id" form:"id" gorm:"primaryKey;autoIncrement"`
++	Remark               string             `json:"remark" form:"remark"`
++	Url                  string             `json:"url" form:"url"`
++	Enabled              bool               `json:"enabled" form:"enabled" gorm:"default:true"`
++	AllowPrivate         bool               `json:"allowPrivate" form:"allowPrivate" gorm:"default:false"`
++	AllowInsecure        bool               `json:"allowInsecure" form:"allowInsecure" gorm:"default:false"`
++	UserAgent            string             `json:"userAgent" form:"userAgent"`
++	TagPrefix            string             `json:"tagPrefix" form:"tagPrefix"`
++	UpdateInterval       int                `json:"updateInterval" form:"updateInterval" gorm:"default:600"` // seconds between refreshes
++	Priority             int                `json:"priority" form:"priority" gorm:"default:0"`               // order among subscriptions in the merged outbounds (lower = earlier)
++	Prepend              bool               `json:"prepend" form:"prepend" gorm:"default:false"`             // place this subscription's outbounds before the manual template outbounds
++	LastUpdated          int64              `json:"lastUpdated" form:"lastUpdated"`
++	LastError            string             `json:"lastError" form:"lastError"`
++	LastFetchedOutbounds string             `json:"lastFetchedOutbounds" form:"lastFetchedOutbounds" gorm:"type:text"`
++	LinkIdentities       string             `json:"-" gorm:"type:text;column:link_identities"`
++	CreatedAt            int64              `json:"createdAt" gorm:"autoCreateTime:milli"`
++	UpdatedAt            int64              `json:"updatedAt" gorm:"autoUpdateTime:milli"`
++	OutboundCount        int                `json:"outboundCount" gorm:"-"`
++}
++
++// SubscriptionNode is the metadata needed to edit costs without sending proxy settings.
++type SubscriptionNode struct {
++	Key      string `json:"key"`
++	Tag      string `json:"tag"`
++	Protocol string `json:"protocol"`
++}
++
++// Exclude the display tag, which can be renamed or recycled between refreshes.
++func SubscriptionNodeKey(source int, node map[string]any) string {
++	config := make(map[string]any, len(node))
++	for k, v := range node {
++		if k != "tag" {
++			config[k] = v
++		}
++	}
++	data, _ := json.Marshal(config)
++	return fmt.Sprintf("s%d_%x", source, sha256.Sum256(data))
+ }
+ 
+ // SubBalancer is one extra JSON-subscription config document whose members are
+ // the selected inbounds' proxy outbounds. SortOrder shares SubSortIndex semantics.
+ type SubBalancer struct {
+-	Id         int    `json:"id" form:"id" gorm:"primaryKey;autoIncrement" example:"1"`
+-	Remark     string `json:"remark" form:"remark" validate:"required,max=256" example:"auto-fastest"`
+-	Strategy   string `json:"strategy" form:"strategy" validate:"omitempty,oneof=leastLoad leastPing random roundRobin" example:"random"`
+-	InboundIds []int  `json:"inboundIds" form:"inboundIds" gorm:"serializer:json;column:inbound_ids" example:"[1,3]"`
++	JsonDescription         *string            `json:"jsonDescription,omitempty" form:"jsonDescription" gorm:"column:json_description" validate:"omitempty,max=30"`
++	ExternalWeights         map[string]float64 `json:"externalWeights,omitempty" gorm:"serializer:json;column:external_weights"`
++	Id                      int                `json:"id" form:"id" gorm:"primaryKey;autoIncrement" example:"1"`
++	Remark                  string             `json:"remark" form:"remark" validate:"required,max=256" example:"auto-fastest"`
++	Strategy                string             `json:"strategy" form:"strategy" validate:"omitempty,oneof=leastLoad leastPing random roundRobin" example:"random"`
++	OutboundSubscriptionIds []int              `json:"outboundSubscriptionIds,omitempty" gorm:"serializer:json;column:outbound_subscription_ids"`
++	InboundIds              []int              `json:"inboundIds" form:"inboundIds" gorm:"serializer:json;column:inbound_ids" example:"[1,3]"`
+ 	// inboundId -> leastLoad weight; absent entries mean 1.0. Only meaningful
+ 	// with Strategy "leastLoad" — xray ignores costs on every other strategy.
+ 	MemberWeights map[int]float64 `json:"memberWeights,omitempty" form:"memberWeights" gorm:"serializer:json;column:member_weights"`
+diff --git a/internal/sub/json_service.go b/internal/sub/json_service.go
+index 7ea81c8..a4817a0 100644
+--- a/internal/sub/json_service.go
++++ b/internal/sub/json_service.go
+@@ -126,7 +126,22 @@ func (s *SubJsonService) GetJson(subId string, host string, alwaysReturnArray bo
+ 	if err != nil {
+ 		return "", "", err
+ 	}
+-	if len(inbounds) == 0 && len(externalLinks) == 0 {
++	balancers := getEnabledSubBalancers()
++	var activeEmails []string
++	if strings.TrimSpace(subId) != "" && slices.ContainsFunc(balancers, func(b model.SubBalancer) bool { return len(b.OutboundSubscriptionIds) > 0 }) {
++		now := time.Now().UnixMilli()
++		err := database.GetDB().Model(&model.ClientRecord{}).
++			Joins("LEFT JOIN client_traffics AS usage_row ON usage_row.email = clients.email").
++			Where("clients.sub_id = ? AND clients.enable = ?", subId, true).
++			Where("(clients.expiry_time <= 0 OR clients.expiry_time > ?)", now).
++			Where("usage_row.id IS NULL OR (usage_row.enable = ? AND (usage_row.expiry_time <= 0 OR usage_row.expiry_time > ?) AND (usage_row.total <= 0 OR usage_row.up + usage_row.down < usage_row.total) AND (clients.total_gb <= 0 OR usage_row.up + usage_row.down < clients.total_gb))", true, now).
++			Pluck("clients.email", &activeEmails).Error
++		if err != nil {
++			logger.Error("Checking subscription eligibility: ", err)
++			activeEmails = nil
++		}
++	}
++	if len(inbounds) == 0 && len(externalLinks) == 0 && len(activeEmails) == 0 {
+ 		return "", "", nil
+ 	}
+ 
+@@ -209,7 +224,14 @@ func (s *SubJsonService) GetJson(subId string, host string, alwaysReturnArray bo
+ 			}
+ 		}
+ 	}
+-	entries = s.appendBalancerEntries(entries)
++	beforeBalancers := len(entries)
++	entries = s.appendBalancerEntries(entries, balancers, len(activeEmails) > 0)
++	if len(entries) > beforeBalancers && len(activeEmails) > 0 {
++		hasEnabledClient = true
++		for _, email := range activeEmails {
++			seenEmails[email] = struct{}{}
++		}
++	}
+ 
+ 	// Inbounds arrive sorted by (sub_sort_index, id); balancers interleave by
+ 	// the same key and, on an equal number, follow the inbound group.
+@@ -421,8 +443,7 @@ func (s *SubJsonService) balancerObservatory(prefix string) map[string]any {
+ 
+ // appendBalancerEntries appends one entry per enabled balancer that has at
+ // least one member outbound among the inbound entries.
+-func (s *SubJsonService) appendBalancerEntries(entries []subConfigEntry) []subConfigEntry {
+-	balancers := getEnabledSubBalancers()
++func (s *SubJsonService) appendBalancerEntries(entries []subConfigEntry, balancers []model.SubBalancer, active bool) []subConfigEntry {
+ 	if len(balancers) == 0 {
+ 		return entries
+ 	}
+@@ -439,8 +460,12 @@ func (s *SubJsonService) appendBalancerEntries(entries []subConfigEntry) []subCo
+ 			}
+ 		}
+ 	}
++	var sources map[int][]map[string]any
++	if active {
++		sources = loadBalancerSubscriptions(balancers)
++	}
+ 	for i := range balancers {
+-		config := s.buildBalancerConfig(&balancers[i], entries, entryProxies)
++		config := s.buildBalancerConfig(&balancers[i], entries, entryProxies, sources)
+ 		if config == nil {
+ 			continue
+ 		}
+@@ -494,21 +519,26 @@ func balancerMemberSuffix(protocol string) string {
+ 
+ // balMember is one retagged member outbound and the inbound it came from.
+ type balMember struct {
+-	tag       string
+-	inboundId int
++	externalKey string
++	tag         string
++	inboundId   int
+ }
+ 
+ // leastLoadCosts builds xray's static strategy costs: higher value = picked
+ // less often; nil unless a member carries an explicit weight (all-1.0 bloat).
+ func leastLoadCosts(balancer *model.SubBalancer, members []balMember) []any {
+-	if balancer.Strategy != "leastLoad" || len(members) == 0 || len(balancer.MemberWeights) == 0 {
++	if balancer.Strategy != "leastLoad" || len(members) == 0 || (len(balancer.MemberWeights) == 0 && len(balancer.ExternalWeights) == 0) {
+ 		return nil
+ 	}
+ 	costs := make([]any, 0, len(members))
+ 	configured := false
+ 	for _, m := range members {
+ 		value := 1.0
+-		if weight, ok := balancer.MemberWeights[m.inboundId]; ok && weight > 0 {
++		weight := balancer.MemberWeights[m.inboundId]
++		if m.externalKey != "" {
++			weight = balancer.ExternalWeights[m.externalKey]
++		}
++		if weight > 0 {
+ 			value = weight
+ 			configured = true
+ 		}
+@@ -526,45 +556,107 @@ func leastLoadCosts(balancer *model.SubBalancer, members []balMember) []any {
+ 	return costs
+ }
+ 
++// Read the scheduler's snapshots once per response. Never fetch URLs on a client request.
++func loadBalancerSubscriptions(balancers []model.SubBalancer) map[int][]map[string]any {
++	ids := make(map[int]bool)
++	var selected []int
++	for _, b := range balancers {
++		for _, id := range b.OutboundSubscriptionIds {
++			if id > 0 && !ids[id] {
++				ids[id] = true
++				selected = append(selected, id)
++			}
++		}
++	}
++	if len(selected) == 0 {
++		return nil
++	}
++	var rows []model.OutboundSubscription
++	if err := database.GetDB().Select("id", "last_fetched_outbounds").Where("enabled = ? AND id IN ?", true, selected).Find(&rows).Error; err != nil {
++		logger.Error("loadBalancerSubscriptions: ", err)
++		return nil
++	}
++	sources := make(map[int][]map[string]any)
++	for _, row := range rows {
++		var nodes []map[string]any
++		if json.Unmarshal([]byte(row.LastFetchedOutbounds), &nodes) == nil {
++			sources[row.Id] = nodes
++		}
++	}
++	return sources
++}
++
++func setJsonDescription(config map[string]any, description *string) {
++	if description == nil || strings.TrimSpace(*description) == "" {
++		return
++	}
++	// Template maps are shared across requests.
++	base, _ := config["meta"].(map[string]any)
++	meta := make(map[string]any, len(base)+1)
++	maps.Copy(meta, base)
++	meta["serverDescription"] = strings.TrimSpace(*description)
++	config["meta"] = meta
++}
++
+ // buildBalancerConfig assembles the balancer profile: members retagged under a
+ // per-balancer prefix, a routing.balancers entry, and (for leastPing/leastLoad) an observatory.
+-func (s *SubJsonService) buildBalancerConfig(balancer *model.SubBalancer, entries []subConfigEntry, entryProxies [][]map[string]any) json_util.RawMessage {
++func (s *SubJsonService) buildBalancerConfig(balancer *model.SubBalancer, entries []subConfigEntry, entryProxies [][]map[string]any, sources map[int][]map[string]any) json_util.RawMessage {
+ 	prefix := fmt.Sprintf("bal-%d-", balancer.Id)
+-	usedTags := make(map[string]bool)
++	counts := make(map[string]int)
+ 	var proxies []json_util.RawMessage
+-	// Members in emission order with their owning inbound, so costs[] can
+-	// reference the exact retagged tags assigned here.
+ 	var members []balMember
+ 	var firstTag string
+-	// entryProxies is the pre-extracted proxy outbounds per entry; kind!=0 rows
+-	// have none. Clone before retagging so the cached map stays reusable.
++	addMember := func(outbound map[string]any, inboundID int, externalKey string) {
++		protocol, _ := outbound["protocol"].(string)
++		base := prefix + balancerMemberSuffix(protocol)
++		counts[base]++
++		tag := base
++		if counts[base] > 1 {
++			tag = fmt.Sprintf("%s-%d", base, counts[base])
++		}
++		member := maps.Clone(outbound)
++		member["tag"] = tag
++		if raw, err := json.MarshalIndent(member, "", "  "); err == nil {
++			members = append(members, balMember{tag: tag, inboundId: inboundID, externalKey: externalKey})
++			if firstTag == "" {
++				firstTag = tag
++			}
++			proxies = append(proxies, raw)
++		}
++	}
+ 	for i, entry := range entries {
+ 		if entry.kind != 0 || !slices.Contains(balancer.InboundIds, entry.id) {
+ 			continue
+ 		}
+ 		for _, outbound := range entryProxies[i] {
+-			protocol, _ := outbound["protocol"].(string)
+-			base := prefix + balancerMemberSuffix(protocol)
+-			tag := base
+-			for suffix := 2; usedTags[tag]; suffix++ {
+-				tag = fmt.Sprintf("%s-%d", base, suffix)
+-			}
+-			usedTags[tag] = true
+-			member := maps.Clone(outbound)
+-			member["tag"] = tag
+-			if raw, err := json.MarshalIndent(member, "", "  "); err == nil {
+-				members = append(members, balMember{tag: tag, inboundId: entry.id})
+-				if firstTag == "" {
+-					firstTag = tag
++			addMember(outbound, entry.id, "")
++		}
++	}
++	// Mixed profiles retain the selected inbound audience.
++	if len(balancer.InboundIds) > 0 && len(proxies) == 0 {
++		return nil
++	}
++	seen := make(map[int]bool)
++	for _, id := range balancer.OutboundSubscriptionIds {
++		if seen[id] {
++			continue
++		}
++		seen[id] = true
++		for _, node := range sources[id] {
++			switch node["protocol"] {
++			case "vless", "vmess", "trojan", "shadowsocks", "hysteria", "wireguard":
++				key := ""
++				if len(balancer.ExternalWeights) > 0 {
++					key = model.SubscriptionNodeKey(id, node)
+ 				}
+-				proxies = append(proxies, raw)
++				addMember(node, 0, key)
+ 			}
+ 		}
+ 	}
++
+ 	if len(proxies) == 0 {
+ 		return nil
+ 	}
+-
+ 	outbounds := append([]json_util.RawMessage{}, proxies...)
+ 	outbounds = append(outbounds, s.defaultOutbounds...)
+ 
+@@ -613,6 +705,7 @@ func (s *SubJsonService) buildBalancerConfig(balancer *model.SubBalancer, entrie
+ 	maps.Copy(newConfigJson, template)
+ 	newConfigJson["outbounds"] = outbounds
+ 	newConfigJson["remarks"] = balancer.Remark
++	setJsonDescription(newConfigJson, balancer.JsonDescription)
+ 	newConfigJson["routing"] = routing
+ 	// leastPing/leastLoad require a burst observatory (Xray refuses to start
+ 	// them without one); fallbackTag above covers the probe-outage case.
+@@ -751,6 +844,7 @@ func (s *SubJsonService) getConfig(subReq *SubService, inbound *model.Inbound, c
+ 		transport, _ := newStream["network"].(string)
+ 		newConfigJson["outbounds"] = newOutbounds
+ 		newConfigJson["remarks"] = subReq.endpointRemark(inbound, client.Email, extPrxy, transport)
++		setJsonDescription(newConfigJson, inbound.JsonDescription)
+ 
+ 		newConfig, _ := json.MarshalIndent(newConfigJson, "", "  ")
+ 		newJsonArray = append(newJsonArray, newConfig)
+diff --git a/internal/sub/sub_balancer_test.go b/internal/sub/sub_balancer_test.go
+index dd827b1..7ee5c3f 100644
+--- a/internal/sub/sub_balancer_test.go
++++ b/internal/sub/sub_balancer_test.go
+@@ -508,3 +508,165 @@ func TestSubJson_BalancerCostsSkippedForNonLeastLoadStrategy(t *testing.T) {
+ 		t.Fatalf("random balancer must never emit costs despite stored weights: %v", strategy)
+ 	}
+ }
++
++func TestSubJson_BalancerSubscriptions(t *testing.T) {
++	seedSubDB(t)
++	db := database.GetDB()
++	local := seedSubInbound(t, "eligible", "first", 4801, 1, wsTLSStream)
++	seedSubInbound(t, "other", "second", 4802, 2, wsTLSStream)
++	source := model.OutboundSubscription{Enabled: true, Url: "https://example.org/private-token", LastFetchedOutbounds: `[{"protocol":"vless","tag":"original","settings":{"address":"first.example"}},{"protocol":"trojan","tag":"other"}]`}
++	if err := db.Create(&source).Error; err != nil {
++		t.Fatal(err)
++	}
++	seedSubBalancer(t, &model.SubBalancer{Remark: "mixed", Strategy: "leastPing", Enabled: true, SortOrder: 1, InboundIds: []int{local.Id}, OutboundSubscriptionIds: []int{source.Id, source.Id, 999}})
++	js := NewSubJsonService("", "", "", "", NewSubService(""))
++	check := func(id, want string) {
++		t.Helper()
++		out, _, err := js.GetJson(id, "req.example.com", true)
++		if err != nil {
++			t.Fatal(err)
++		}
++		doc := findDocByRemarks(parseSubJsonDocs(t, out), "mixed")
++		if got := strings.Join(docOutboundTags(doc), ","); got != want || strings.Contains(out, "private-token") {
++			t.Fatalf("tags %q want %q or source URL exposed", got, want)
++		}
++	}
++	check("eligible", "bal-1-vless,bal-1-vless-2,bal-1-trojan,direct,block")
++	check("other", "")
++	if err := db.Model(&source).Update("last_fetched_outbounds", `[{"protocol":"vmess"}]`).Error; err != nil {
++		t.Fatal(err)
++	}
++	check("eligible", "bal-1-vless,bal-1-vmess,direct,block")
++	if err := db.Model(&source).Update("enabled", false).Error; err != nil {
++		t.Fatal(err)
++	}
++	check("eligible", "bal-1-vless,direct,block")
++}
++
++func TestSubJson_BalancerGlobalAndReturningNode(t *testing.T) {
++	seedSubDB(t)
++	db := database.GetDB()
++	client := model.ClientRecord{SubID: "standalone", Email: "free@e", Enable: true}
++	if err := db.Create(&client).Error; err != nil {
++		t.Fatal(err)
++	}
++	seedSubInbound(t, "normal", "local", 4821, 1, wsTLSStream)
++	src := model.OutboundSubscription{Enabled: true, LastFetchedOutbounds: `[{"tag":"original","protocol":"trojan","settings":{"address":"one.example"}}]`}
++	if err := db.Create(&src).Error; err != nil {
++		t.Fatal(err)
++	}
++	key := model.SubscriptionNodeKey(src.Id, map[string]any{"protocol": "trojan", "settings": map[string]any{"address": "one.example"}})
++	seedSubBalancer(t, &model.SubBalancer{Remark: "global", Enabled: true, Strategy: "leastLoad", OutboundSubscriptionIds: []int{src.Id}, ExternalWeights: map[string]float64{key: 0.4}})
++	js := NewSubJsonService("", "", "", "", NewSubService(""))
++	get := func(id string) string {
++		t.Helper()
++		out, _, err := js.GetJson(id, "example.com", true)
++		if err != nil {
++			t.Fatal(err)
++		}
++		return out
++	}
++	for _, id := range []string{"normal", "standalone"} {
++		docs := parseSubJsonDocs(t, get(id))
++		doc := findDocByRemarks(docs, "global")
++		if got := strings.Join(docOutboundTags(doc), ","); got != "bal-1-trojan,direct,block" {
++			t.Fatalf("%s: %s", id, got)
++		}
++	}
++	if get("unknown") != "" || get("") != "" {
++		t.Fatal("global profile exposed to nonexistent client")
++	}
++	replace := func(raw string) {
++		t.Helper()
++		if err := db.Model(&src).Update("last_fetched_outbounds", raw).Error; err != nil {
++			t.Fatal(err)
++		}
++	}
++	replace("[]")
++	if get("standalone") != "" {
++		t.Fatal("empty source produced a profile")
++	}
++	replace(`[{"protocol":"vmess","tag":"original"},{"settings":{"address":"one.example"},"tag":"renamed","protocol":"trojan"}]`)
++	strategy := balancerStrategy(t, parseSubJsonDocs(t, get("standalone")), "global")
++	costs := strategy["settings"].(map[string]any)["costs"].([]any)
++	if len(costs) != 2 || costs[0].(map[string]any)["value"] != 1.0 || costs[1].(map[string]any)["value"] != 0.4 {
++		t.Fatalf("restored costs: %v", costs)
++	}
++	if err := db.Model(&client).Update("enable", false).Error; err != nil {
++		t.Fatal(err)
++	}
++	if get("standalone") != "" {
++		t.Fatal("disabled client received global profile")
++	}
++	if err := db.Model(&client).Updates(map[string]any{"enable": true, "expiry_time": 1}).Error; err != nil {
++		t.Fatal(err)
++	}
++	if get("standalone") != "" {
++		t.Fatal("expired client received global profile")
++	}
++}
++
++func TestSubJson_InboundJsonDescription(t *testing.T) {
++	seedSubDB(t)
++	db := database.GetDB()
++	ib := seedSubInbound(t, "reader", "games", 4851, 1, wsTLSStream)
++	seedSubInbound(t, "reader", "second", 4852, 2, wsTLSStream)
++	js := NewSubJsonService("", "", "", "", NewSubService(""))
++	for _, desc := range []string{"Для игр 🎮", ""} {
++		if err := db.Model(ib).Update("json_description", desc).Error; err != nil {
++			t.Fatal(err)
++		}
++		out, _, err := js.GetJson("reader", "req.example.com", true)
++		if err != nil {
++			t.Fatal(err)
++		}
++		docs := parseSubJsonDocs(t, out)
++		if len(docs) != 2 {
++			t.Fatalf("expected two profiles, got %d", len(docs))
++		}
++		meta, _ := docs[0]["meta"].(map[string]any)
++		if desc != "" && meta["serverDescription"] != desc {
++			t.Fatalf("wrong metadata: %v", meta)
++		}
++		if desc == "" && docs[0]["meta"] != nil {
++			t.Fatal("empty description should not create metadata")
++		}
++		if docs[1]["meta"] != nil {
++			t.Fatal("description leaked to second profile")
++		}
++		if docs[0]["remarks"] == desc || docs[0]["remarks"] == nil {
++			t.Fatal("remark was replaced")
++		}
++	}
++}
++
++func TestSubJson_BalancerDescription(t *testing.T) {
++	seedSubDB(t)
++	ib := seedSubInbound(t, "reader", "games", 4855, 1, wsTLSStream)
++	desc := "Автоподбор 🎮"
++	b := seedSubBalancer(t, &model.SubBalancer{Remark: "auto", Enabled: true, Strategy: "leastLoad", InboundIds: []int{ib.Id}, JsonDescription: &desc})
++	js := NewSubJsonService("", "", "", "", NewSubService(""))
++	for _, want := range []string{desc, ""} {
++		if err := database.GetDB().Model(b).Update("json_description", want).Error; err != nil {
++			t.Fatal(err)
++		}
++		out, _, err := js.GetJson("reader", "example.org", true)
++		if err != nil {
++			t.Fatal(err)
++		}
++		docs := parseSubJsonDocs(t, out)
++		doc := findDocByRemarks(docs, "auto")
++		if doc == nil {
++			t.Fatal("missing profile")
++		}
++		meta, _ := doc["meta"].(map[string]any)
++		if want == "" && doc["meta"] != nil || want != "" && meta["serverDescription"] != want {
++			t.Fatal(meta)
++		}
++		for _, d := range docs {
++			if d["remarks"] != "auto" && d["meta"] != nil {
++				t.Fatal("leaked balancer description")
++			}
++		}
++	}
++}
+diff --git a/internal/web/controller/sub_balancer.go b/internal/web/controller/sub_balancer.go
+index a0debd2..137450c 100644
+--- a/internal/web/controller/sub_balancer.go
++++ b/internal/web/controller/sub_balancer.go
+@@ -53,6 +53,16 @@ func parseSubBalancerForm(c *gin.Context) (*model.SubBalancer, *bool, error) {
+ 		Strategy:  form.Strategy,
+ 		SortOrder: form.SortOrder,
+ 	}
++	if desc, ok := c.GetPostForm("jsonDescription"); ok {
++		balancer.JsonDescription = &desc
++	}
++	for _, raw := range c.PostFormArray("outboundSubscriptionIds") {
++		id, err := strconv.Atoi(raw)
++		if err != nil || id <= 0 {
++			return nil, nil, fmt.Errorf("invalid outbound subscription id %q", raw)
++		}
++		balancer.OutboundSubscriptionIds = append(balancer.OutboundSubscriptionIds, id)
++	}
+ 	for _, raw := range c.PostFormArray("inboundIds") {
+ 		id, err := strconv.Atoi(raw)
+ 		if err != nil {
+@@ -69,6 +79,11 @@ func parseSubBalancerForm(c *gin.Context) (*model.SubBalancer, *bool, error) {
+ 		}
+ 		balancer.MemberWeights = weights
+ 	}
++	if raw := c.PostForm("externalWeights"); raw != "" {
++		if err := json.Unmarshal([]byte(raw), &balancer.ExternalWeights); err != nil {
++			return nil, nil, fmt.Errorf("invalid externalWeights: %w", err)
++		}
++	}
+ 	return balancer, enabled, nil
+ }
+ 
+diff --git a/internal/web/controller/sub_balancer_test.go b/internal/web/controller/sub_balancer_test.go
+index 051ef86..8856352 100644
+--- a/internal/web/controller/sub_balancer_test.go
++++ b/internal/web/controller/sub_balancer_test.go
+@@ -100,3 +100,71 @@ func TestSubBalancerController_UpdatePreservesEnabledWhenAbsent(t *testing.T) {
+ 		t.Fatalf("enabled=true -> %v, want true", bal["enabled"])
+ 	}
+ }
++
++func TestSubBalancerController_Subscriptions(t *testing.T) {
++	router := setupSubBalancerRouter(t)
++	const path = "/panel/api/sub-balancers"
++	const body = "remark=pool&inboundIds=1&strategy=random"
++	resp := subBalancerPost(t, router, path, body+"&outboundSubscriptionIds=4&outboundSubscriptionIds=7")
++	if !strings.Contains(resp.Body.String(), `"outboundSubscriptionIds":[4,7]`) {
++		t.Fatal(resp.Body.String())
++	}
++	resp = subBalancerPost(t, router, path+"/1", body)
++	if !strings.Contains(resp.Body.String(), `"success":true`) || strings.Contains(resp.Body.String(), "outboundSubscriptionIds") {
++		t.Fatal(resp.Body.String())
++	}
++	resp = subBalancerPost(t, router, path, body+"&outboundSubscriptionIds=-1")
++	if !strings.Contains(resp.Body.String(), `"success":false`) {
++		t.Fatal(resp.Body.String())
++	}
++}
++
++func TestSubBalancerController_ExternalOnly(t *testing.T) {
++	r := setupSubBalancerRouter(t)
++	const path = "/panel/api/sub-balancers"
++	const body = "remark=test&strategy=leastLoad&outboundSubscriptionIds=4"
++	for _, step := range [][2]string{{path, body + `&externalWeights={"s4_saved":0.5}`}, {path + "/1", body + "&enabled=false"}} {
++		resp := subBalancerPost(t, r, step[0], step[1])
++		if !strings.Contains(resp.Body.String(), `"externalWeights":{"s4_saved":0.5}`) || !strings.Contains(resp.Body.String(), `"inboundIds":[]`) {
++			t.Fatal(resp.Body.String())
++		}
++	}
++	resp := subBalancerPost(t, r, path, body+`&externalWeights={"s4_saved":-5}`)
++	if !strings.Contains(resp.Body.String(), `"success":false`) {
++		t.Fatal(resp.Body.String())
++	}
++}
++
++func TestSubBalancerController_DetachAndDescribe(t *testing.T) {
++	r := setupSubBalancerRouter(t)
++	const path = "/panel/api/sub-balancers"
++	const body = "remark=pool&strategy=leastLoad"
++	save := func(url, data string, success bool) {
++		t.Helper()
++		res := subBalancerPost(t, r, url, body+data)
++		if responseObj(t, res.Body.String())["success"] != success {
++			t.Fatal(res.Body.String())
++		}
++	}
++	read := func() map[string]any {
++		t.Helper()
++		resp := httptest.NewRecorder()
++		r.ServeHTTP(resp, httptest.NewRequest(http.MethodGet, path, nil))
++		return responseObj(t, resp.Body.String())["obj"].([]any)[0].(map[string]any)
++	}
++	save(path, "&inboundIds=1&outboundSubscriptionIds=4&jsonDescription=Для+игр", true)
++	save(path+"/1", "&inboundIds=1&enabled=true", true)
++	row := read()
++	if row["jsonDescription"] != "Для игр" || row["outboundSubscriptionIds"] != nil || row["enabled"] != true {
++		t.Fatal(row)
++	}
++	save(path+"/1", "&outboundSubscriptionIds=4&enabled=true", true)
++	save(path+"/1", "&enabled=false&jsonDescription=", true)
++	row = read()
++	if row["jsonDescription"] != "" || row["outboundSubscriptionIds"] != nil || row["enabled"] != false || len(row["inboundIds"].([]any)) != 0 {
++		t.Fatal(row)
++	}
++	save(path+"/1", "&enabled=true", false)
++	save(path+"/1", "&enabled=true&outboundSubscriptionIds=4&jsonDescription="+strings.Repeat("Я", 31), false)
++	save(path+"/1", "&enabled=true&outboundSubscriptionIds=4&jsonDescription="+strings.Repeat("Я", 30), true)
++}
+diff --git a/internal/web/service/inbound.go b/internal/web/service/inbound.go
+index 3bfdbc9..4419a6a 100644
+--- a/internal/web/service/inbound.go
++++ b/internal/web/service/inbound.go
+@@ -1678,6 +1678,10 @@ func (s *InboundService) delInbound(id int) (bool, func(), error) {
+ 		for i := range balancers {
+ 			before := balancers[i].InboundIds
+ 			balancers[i].InboundIds = slices.DeleteFunc(before, func(b int) bool { return b == id })
++			// Losing the last local member must never silently open a mixed profile to everyone.
++			if len(before) > 0 && len(balancers[i].InboundIds) == 0 && len(balancers[i].OutboundSubscriptionIds) > 0 {
++				balancers[i].Enabled = false
++			}
+ 			if len(balancers[i].InboundIds) == len(before) {
+ 				continue
+ 			}
+@@ -2156,6 +2160,10 @@ func (s *InboundService) UpdateInbound(inbound *model.Inbound) (*model.Inbound,
+ 
+ 		oldInbound.Total = inbound.Total
+ 		oldInbound.Remark = inbound.Remark
++		// Older clients omit the field. An explicit empty string clears it.
++		if inbound.JsonDescription != nil {
++			oldInbound.JsonDescription = inbound.JsonDescription
++		}
+ 		oldInbound.SubSortIndex = inbound.SubSortIndex
+ 		oldInbound.ExcludeFromSub = inbound.ExcludeFromSub
+ 		oldInbound.Enable = inbound.Enable
+diff --git a/internal/web/service/inbound_sub_sort_test.go b/internal/web/service/inbound_sub_sort_test.go
+index 15bcb4d..50e70c5 100644
+--- a/internal/web/service/inbound_sub_sort_test.go
++++ b/internal/web/service/inbound_sub_sort_test.go
+@@ -137,3 +137,32 @@ func TestAddInbound_SubSortIndexClampedToMinimum(t *testing.T) {
+ 		t.Fatalf("persisted SubSortIndex = %d, want 1", reloaded.SubSortIndex)
+ 	}
+ }
++
++func TestUpdateInbound_JsonDescription(t *testing.T) {
++	setupConflictDB(t)
++	db := database.GetDB()
++	ib := makeInboundWithSubSortIndex("in-7088-tcp", 7088, 1)
++	if err := db.Create(ib).Error; err != nil {
++		t.Fatal(err)
++	}
++	svc := &InboundService{}
++	text, empty := "Для игр 🎮", ""
++	for _, input := range []*string{&text, nil, &empty} {
++		update := *ib
++		update.JsonDescription = input
++		if _, _, err := svc.UpdateInbound(&update); err != nil {
++			t.Fatal(err)
++		}
++		var saved model.Inbound
++		if err := db.First(&saved, ib.Id).Error; err != nil {
++			t.Fatal(err)
++		}
++		want := text
++		if input != nil {
++			want = *input
++		}
++		if saved.JsonDescription == nil || *saved.JsonDescription != want {
++			t.Fatalf("description missing or overwritten, want %q", want)
++		}
++	}
++}
+diff --git a/internal/web/service/outbound_subscription.go b/internal/web/service/outbound_subscription.go
+index 47f4c90..4e3163f 100644
+--- a/internal/web/service/outbound_subscription.go
++++ b/internal/web/service/outbound_subscription.go
+@@ -91,7 +91,15 @@ func (s *OutboundSubscriptionService) List() ([]*model.OutboundSubscription, err
+ 		return nil, err
+ 	}
+ 	for _, sub := range subs {
+-		sub.OutboundCount = countOutbounds(sub.LastFetchedOutbounds)
++		var nodes []map[string]any
++		if json.Unmarshal([]byte(sub.LastFetchedOutbounds), &nodes) == nil {
++			sub.OutboundCount = len(nodes)
++			for _, node := range nodes {
++				tag, _ := node["tag"].(string)
++				protocol, _ := node["protocol"].(string)
++				sub.Nodes = append(sub.Nodes, model.SubscriptionNode{Key: model.SubscriptionNodeKey(sub.Id, node), Tag: tag, Protocol: protocol})
++			}
++		}
+ 		// Don't ship the heavy raw blobs to the list view.
+ 		sub.LastFetchedOutbounds = ""
+ 		sub.LinkIdentities = ""
+@@ -99,19 +107,6 @@ func (s *OutboundSubscriptionService) List() ([]*model.OutboundSubscription, err
+ 	return subs, nil
+ }
+ 
+-// countOutbounds returns the number of outbounds in a stored LastFetchedOutbounds
+-// JSON array (0 for empty/invalid).
+-func countOutbounds(raw string) int {
+-	if strings.TrimSpace(raw) == "" {
+-		return 0
+-	}
+-	var arr []any
+-	if json.Unmarshal([]byte(raw), &arr) != nil {
+-		return 0
+-	}
+-	return len(arr)
+-}
+-
+ // Get returns a single subscription by id.
+ func (s *OutboundSubscriptionService) Get(id int) (*model.OutboundSubscription, error) {
+ 	db := database.GetDB()
+diff --git a/internal/web/service/sub_balancer.go b/internal/web/service/sub_balancer.go
+index 9dac2b8..89041dd 100644
+--- a/internal/web/service/sub_balancer.go
++++ b/internal/web/service/sub_balancer.go
+@@ -4,6 +4,7 @@ import (
+ 	"math"
+ 	"slices"
+ 	"strings"
++	"unicode/utf8"
+ 
+ 	"github.com/mhsanaei/3x-ui/v3/internal/database"
+ 	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+@@ -21,7 +22,14 @@ var subBalancerStrategies = map[string]struct{}{
+ // are read per request by internal/sub, so mutations need no xray restart.
+ type SubBalancerService struct{}
+ 
+-func (s *SubBalancerService) validate(b *model.SubBalancer) error {
++func (s *SubBalancerService) validate(b *model.SubBalancer, allowEmpty bool) error {
++	if b.JsonDescription != nil {
++		desc := strings.TrimSpace(*b.JsonDescription)
++		if utf8.RuneCountInString(desc) > 30 {
++			return common.NewError("JSON description too long (max 30)")
++		}
++		b.JsonDescription = &desc
++	}
+ 	b.Remark = strings.TrimSpace(b.Remark)
+ 	if b.Remark == "" {
+ 		return common.NewError("balancer remark is required")
+@@ -35,8 +43,16 @@ func (s *SubBalancerService) validate(b *model.SubBalancer) error {
+ 	if _, ok := subBalancerStrategies[b.Strategy]; !ok {
+ 		return common.NewError("invalid balancer strategy:", b.Strategy)
+ 	}
+-	if len(b.InboundIds) == 0 {
+-		return common.NewError("balancer must select at least one inbound")
++	if b.InboundIds == nil {
++		b.InboundIds = []int{}
++	}
++	if !allowEmpty && len(b.InboundIds) == 0 && len(b.OutboundSubscriptionIds) == 0 {
++		return common.NewError("balancer must select at least one inbound or subscription")
++	}
++	for key, weight := range b.ExternalWeights {
++		if len(key) > 96 || weight < math.SmallestNonzeroFloat32 || weight > math.MaxFloat32 || math.IsNaN(weight) {
++			return common.NewError("invalid external node weight")
++		}
+ 	}
+ 	if err := s.validateWeights(b); err != nil {
+ 		return err
+@@ -93,7 +109,7 @@ func (s *SubBalancerService) Get(id int) (*model.SubBalancer, error) {
+ }
+ 
+ func (s *SubBalancerService) Create(balancer *model.SubBalancer) (*model.SubBalancer, error) {
+-	if err := s.validate(balancer); err != nil {
++	if err := s.validate(balancer, false); err != nil {
+ 		return nil, err
+ 	}
+ 	if err := database.GetDB().Create(balancer).Error; err != nil {
+@@ -103,7 +119,7 @@ func (s *SubBalancerService) Create(balancer *model.SubBalancer) (*model.SubBala
+ }
+ 
+ func (s *SubBalancerService) Update(id int, balancer *model.SubBalancer, enabled *bool) (*model.SubBalancer, error) {
+-	if err := s.validate(balancer); err != nil {
++	if err := s.validate(balancer, enabled != nil && !*enabled); err != nil {
+ 		return nil, err
+ 	}
+ 	current, err := s.Get(id)
+@@ -111,9 +127,16 @@ func (s *SubBalancerService) Update(id int, balancer *model.SubBalancer, enabled
+ 		return nil, err
+ 	}
+ 	current.Remark = balancer.Remark
++	if balancer.JsonDescription != nil {
++		current.JsonDescription = balancer.JsonDescription
++	}
+ 	current.Strategy = balancer.Strategy
+ 	current.InboundIds = balancer.InboundIds
++	current.OutboundSubscriptionIds = balancer.OutboundSubscriptionIds
+ 	current.MemberWeights = balancer.MemberWeights
++	if balancer.ExternalWeights != nil {
++		current.ExternalWeights = balancer.ExternalWeights
++	}
+ 	current.SortOrder = balancer.SortOrder
+ 	if enabled != nil {
+ 		current.Enabled = *enabled
+diff --git a/internal/web/translation/ar-EG.json b/internal/web/translation/ar-EG.json
+index 58d2c5e..6dd0d3c 100644
+--- a/internal/web/translation/ar-EG.json
++++ b/internal/web/translation/ar-EG.json
+@@ -667,6 +667,7 @@
+         "shareAddr": "عنوان مشاركة مخصص",
+         "shareAddrHelp": "يُستخدم فقط عندما تكون استراتيجية عنوان المشاركة مخصصة. أدخل اسم مضيف أو عنوان IP بدون بروتوكول أو منفذ.",
+         "subSortIndex": "ترتيب الروابط في الاشتراك",
++        "jsonDescription": "وصف JSON",
+         "subSortIndexHelp": "موضع روابط هذا الوارد في مخرجات الاشتراك (صفحة الاشتراك وتطبيقات العملاء). القيم الأقل تظهر أولاً، والقيم المتساوية تحافظ على ترتيب الإنشاء. لا يؤثر على قائمة الواردات في اللوحة.",
+         "excludeFromSub": "استبعاد من الاشتراكات",
+         "excludeFromSubHelp": "إخفاء روابط هذا الإدخال من مخرجات الاشتراك مع الإبقاء على الإدخال مفعّلاً ويعمل.",
+@@ -1574,6 +1575,8 @@
+       "ipLimitAllowlist": "قائمة سماح حد IP",
+       "ipLimitAllowlistDesc": "عناوين وشبكات لا يحسبها حد IP ولا يحظرها، حتى لا يستهلك عنوان مكتب أو حرم جامعي مشترك حد العميل. IPs/CIDRs مفصولة بفواصل.",
+       "subBalancers": {
++        "emptyDraft": "سيُحفظ الموازن بدون أعضاء في وضع معطل.",
++        "subscriptionHint": "بدون اتصالات واردة محلية، يحصل جميع العملاء النشطين على العقد وبيانات اعتمادها. عند اختيار اتصالات واردة محلية، يقتصر الملف على عملائها.",
+         "menu": "موزّعات الاشتراك",
+         "title": "موزّع الاشتراك",
+         "add": "إضافة موزّع",
+@@ -1595,7 +1598,7 @@
+         "empty": "لا يوجد موزّعات بعد",
+         "deleteConfirm": "حذف هذا الموزّع؟",
+         "errRemarkRequired": "الملاحظة مطلوبة",
+-        "errInboundsRequired": "اختر إينبوندًا واحدًا على الأقل",
++        "errInboundsRequired": "اختر اتصالًا واردًا أو اشتراكًا",
+         "errSortOrder": "الترتيب يجب أن يكون عددًا صحيحًا ≥ 1",
+         "errWeightPositive": "يجب أن تكون الأوزان أكبر من 0",
+         "toasts": {
+diff --git a/internal/web/translation/en-US.json b/internal/web/translation/en-US.json
+index 38a3c67..3e32fa9 100644
+--- a/internal/web/translation/en-US.json
++++ b/internal/web/translation/en-US.json
+@@ -720,6 +720,7 @@
+         "shareAddr": "Custom share address",
+         "shareAddrHelp": "Used only when the share address strategy is Custom. Enter a host or IP without a scheme or port.",
+         "subSortIndex": "Subscription sort order",
++        "jsonDescription": "JSON description",
+         "subSortIndexHelp": "Position of this inbound's links in subscription output (sub page and client apps). Lower values come first; equal values keep creation order. Does not affect the panel inbound list.",
+         "excludeFromSub": "Exclude from subscriptions",
+         "excludeFromSubHelp": "Hide this inbound's links from subscription output while keeping the inbound enabled and operational.",
+@@ -1695,6 +1696,8 @@
+       "ipLimitAllowlist": "IP limit allowlist",
+       "ipLimitAllowlistDesc": "Addresses and networks that the IP limit never counts and never bans, so a shared office or campus address cannot use up a client's limit. Comma-separated, IP or CIDR.",
+       "subBalancers": {
++        "emptyDraft": "A balancer without members will be saved as disabled.",
++        "subscriptionHint": "With subscriptions alone, all active clients receive the nodes and their credentials. Adding local inbounds limits the profile to their clients.",
+         "menu": "Sub Balancers",
+         "title": "Subscription balancer",
+         "add": "Add balancer",
+@@ -1716,7 +1719,7 @@
+         "empty": "No balancers yet",
+         "deleteConfirm": "Delete this balancer?",
+         "errRemarkRequired": "Remark is required",
+-        "errInboundsRequired": "Select at least one inbound",
++        "errInboundsRequired": "Select an inbound or subscription",
+         "errSortOrder": "Order must be a whole number ≥ 1",
+         "errWeightPositive": "Weights must be greater than 0",
+         "toasts": {
+diff --git a/internal/web/translation/es-ES.json b/internal/web/translation/es-ES.json
+index fbcc761..3a1df69 100644
+--- a/internal/web/translation/es-ES.json
++++ b/internal/web/translation/es-ES.json
+@@ -718,6 +718,7 @@
+         "shareAddr": "Dirección compartida personalizada",
+         "shareAddrHelp": "Solo se usa cuando la estrategia de dirección para compartir es Personalizada. Introduce un host o IP sin esquema ni puerto.",
+         "subSortIndex": "Orden en la suscripción",
++        "jsonDescription": "Descripción en JSON",
+         "subSortIndexHelp": "Posición de los enlaces de esta entrada en la salida de la suscripción (página de suscripción y apps cliente). Los valores más bajos van primero; con valores iguales se mantiene el orden de creación. No afecta a la lista de entradas del panel.",
+         "excludeFromSub": "Excluir de las suscripciones",
+         "excludeFromSubHelp": "Oculta los enlaces de esta entrada en la salida de suscripción manteniendo la entrada habilitada y operativa.",
+@@ -1574,6 +1575,8 @@
+       "ipLimitAllowlist": "Lista de permitidos del límite de IP",
+       "ipLimitAllowlistDesc": "Direcciones y redes que el límite de IP nunca cuenta ni banea, para que una dirección compartida de oficina o campus no agote el límite de un cliente. IP/CIDR separados por coma.",
+       "subBalancers": {
++        "emptyDraft": "El balanceador sin miembros se guardará desactivado.",
++        "subscriptionHint": "Sin entradas locales, todos los clientes activos reciben los nodos y sus credenciales. Si seleccionas entradas locales, solo sus clientes reciben el perfil.",
+         "menu": "Balanceadores de suscripción",
+         "title": "Balanceador de suscripción",
+         "add": "Añadir balanceador",
+@@ -1595,7 +1598,7 @@
+         "empty": "Aún no hay balanceadores",
+         "deleteConfirm": "¿Eliminar este balanceador?",
+         "errRemarkRequired": "El comentario es obligatorio",
+-        "errInboundsRequired": "Selecciona al menos un inbound",
++        "errInboundsRequired": "Selecciona una entrada o una suscripción",
+         "errSortOrder": "El orden debe ser un número entero ≥ 1",
+         "errWeightPositive": "Los pesos deben ser mayores que 0",
+         "toasts": {
+diff --git a/internal/web/translation/fa-IR.json b/internal/web/translation/fa-IR.json
+index 6e790b0..fcb408c 100644
+--- a/internal/web/translation/fa-IR.json
++++ b/internal/web/translation/fa-IR.json
+@@ -718,6 +718,7 @@
+         "shareAddr": "آدرس اشتراک‌گذاری سفارشی",
+         "shareAddrHelp": "فقط زمانی استفاده می‌شود که راهبرد آدرس اشتراک‌گذاری روی سفارشی باشد. میزبان یا IP را بدون طرح و پورت وارد کنید.",
+         "subSortIndex": "ترتیب در اشتراک",
++        "jsonDescription": "توضیحات JSON",
+         "subSortIndexHelp": "جایگاه لینک‌های این ورودی در خروجی اشتراک (صفحه اشتراک و برنامه‌های کلاینت). مقدار کمتر اول می‌آید و مقدارهای برابر ترتیب ایجاد را حفظ می‌کنند. روی فهرست ورودی‌های پنل تأثیری ندارد.",
+         "excludeFromSub": "حذف از اشتراک‌ها",
+         "excludeFromSubHelp": "لینک‌های این ورودی را از خروجی اشتراک پنهان می‌کند، در حالی که ورودی همچنان فعال و عملیاتی می‌ماند.",
+@@ -1574,6 +1575,8 @@
+       "ipLimitAllowlist": "فهرست مجاز محدودیت IP",
+       "ipLimitAllowlistDesc": "نشانی‌ها و شبکه‌هایی که محدودیت IP هرگز آن‌ها را نمی‌شمارد و مسدود نمی‌کند، تا نشانی مشترک یک اداره یا دانشگاه محدودیت کاربر را مصرف نکند. IPها/CIDRها (با کاما).",
+       "subBalancers": {
++        "emptyDraft": "متعادل‌کننده بدون عضو به صورت غیرفعال ذخیره می‌شود.",
++        "subscriptionHint": "بدون ورودی محلی، همه کاربران فعال گره‌ها و اطلاعات اتصال را دریافت می‌کنند. با انتخاب ورودی محلی، فقط کاربران آن ورودی‌ها پروفایل را دریافت می‌کنند.",
+         "menu": "موزان‌کننده‌های اشتراک",
+         "title": "موزان‌کننده اشتراک",
+         "add": "افزودن موزان‌کننده",
+@@ -1595,7 +1598,7 @@
+         "empty": "هنوز موزان‌کننده‌ای وجود ندارد",
+         "deleteConfirm": "این موزان‌کننده حذف شود؟",
+         "errRemarkRequired": "توضیح الزامی است",
+-        "errInboundsRequired": "حداقل یک اینباند انتخاب کنید",
++        "errInboundsRequired": "یک ورودی یا اشتراک انتخاب کنید",
+         "errSortOrder": "ترتیب باید عدد صحیح ≥ ۱ باشد",
+         "errWeightPositive": "وزن‌ها باید بزرگ‌تر از ۰ باشند",
+         "toasts": {
+diff --git a/internal/web/translation/id-ID.json b/internal/web/translation/id-ID.json
+index bc95dc0..41369ac 100644
+--- a/internal/web/translation/id-ID.json
++++ b/internal/web/translation/id-ID.json
+@@ -667,6 +667,7 @@
+         "shareAddr": "Alamat berbagi kustom",
+         "shareAddrHelp": "Hanya digunakan saat strategi alamat berbagi adalah Kustom. Masukkan host atau IP tanpa skema atau port.",
+         "subSortIndex": "Urutan dalam langganan",
++        "jsonDescription": "Deskripsi JSON",
+         "subSortIndexHelp": "Posisi tautan inbound ini dalam keluaran langganan (halaman langganan dan aplikasi klien). Nilai lebih kecil tampil lebih dulu; nilai sama mempertahankan urutan pembuatan. Tidak memengaruhi daftar inbound di panel.",
+         "excludeFromSub": "Kecualikan dari langganan",
+         "excludeFromSubHelp": "Sembunyikan tautan inbound ini dari keluaran langganan sambil tetap menjaga inbound tetap aktif dan beroperasi.",
+@@ -1574,6 +1575,8 @@
+       "ipLimitAllowlist": "Daftar izin batas IP",
+       "ipLimitAllowlistDesc": "Alamat dan jaringan yang tidak pernah dihitung maupun diblokir oleh batas IP, sehingga alamat kantor atau kampus bersama tidak menghabiskan batas klien. IP/CIDR (dipisahkan koma).",
+       "subBalancers": {
++        "emptyDraft": "Penyeimbang tanpa anggota akan disimpan dalam keadaan nonaktif.",
++        "subscriptionHint": "Tanpa inbound lokal, semua klien aktif menerima node dan kredensialnya. Jika inbound lokal dipilih, hanya kliennya yang menerima profil.",
+         "menu": "Penyeimbang langganan",
+         "title": "Penyeimbang langganan",
+         "add": "Tambah penyeimbang",
+@@ -1595,7 +1598,7 @@
+         "empty": "Belum ada penyeimbang",
+         "deleteConfirm": "Hapus penyeimbang ini?",
+         "errRemarkRequired": "Keterangan wajib diisi",
+-        "errInboundsRequired": "Pilih minimal satu inbound",
++        "errInboundsRequired": "Pilih inbound atau langganan",
+         "errSortOrder": "Urutan harus bilangan bulat ≥ 1",
+         "errWeightPositive": "Bobot harus lebih besar dari 0",
+         "toasts": {
+diff --git a/internal/web/translation/ja-JP.json b/internal/web/translation/ja-JP.json
+index 7a7c802..0ed1b06 100644
+--- a/internal/web/translation/ja-JP.json
++++ b/internal/web/translation/ja-JP.json
+@@ -718,6 +718,7 @@
+         "shareAddr": "カスタム共有アドレス",
+         "shareAddrHelp": "共有アドレス戦略がカスタムの場合のみ使用されます。スキームやポートを含めずにホスト名またはIPを入力してください。",
+         "subSortIndex": "サブスクリプションでの並び順",
++        "jsonDescription": "JSON の説明",
+         "subSortIndexHelp": "サブスクリプション出力（サブスクリプションページおよびクライアントアプリ）におけるこのインバウンドのリンクの位置。値が小さいほど先頭に表示され、同じ値の場合は作成順が維持されます。パネルのインバウンド一覧には影響しません。",
+         "excludeFromSub": "サブスクリプションから除外",
+         "excludeFromSubHelp": "このインバウンドを有効なまま運用しつつ、サブスクリプション出力からリンクを隠します。",
+@@ -1574,6 +1575,8 @@
+       "ipLimitAllowlist": "IP 制限の許可リスト",
+       "ipLimitAllowlistDesc": "IP 制限がカウントもブロックもしないアドレスとネットワーク。オフィスや学内の共有アドレスがクライアントの上限を使い切らないようにします。IP/CIDR (カンマ区切り)。",
+       "subBalancers": {
++        "emptyDraft": "メンバーがいない場合は無効な状態で保存されます。",
++        "subscriptionHint": "ローカルのインバウンドを選択しない場合、すべての有効なクライアントにノードと認証情報が配布されます。選択した場合はその利用者だけが対象です。",
+         "menu": "サブスクリプションバランサー",
+         "title": "サブスクリプションバランサー",
+         "add": "バランサーを追加",
+@@ -1595,7 +1598,7 @@
+         "empty": "バランサーはまだありません",
+         "deleteConfirm": "このバランサーを削除しますか？",
+         "errRemarkRequired": "備考を入力してください",
+-        "errInboundsRequired": "インバウンドを1つ以上選択してください",
++        "errInboundsRequired": "インバウンドまたは購読を選択してください",
+         "errSortOrder": "順序は1以上の整数にしてください",
+         "errWeightPositive": "重みは 0 より大きい必要があります",
+         "toasts": {
+diff --git a/internal/web/translation/pt-BR.json b/internal/web/translation/pt-BR.json
+index dba3499..45f7e0c 100644
+--- a/internal/web/translation/pt-BR.json
++++ b/internal/web/translation/pt-BR.json
+@@ -718,6 +718,7 @@
+         "shareAddr": "Endereço de compartilhamento personalizado",
+         "shareAddrHelp": "Usado apenas quando a estratégia de endereço de compartilhamento é Personalizada. Informe um host ou IP sem esquema nem porta.",
+         "subSortIndex": "Ordem na assinatura",
++        "jsonDescription": "Descrição em JSON",
+         "subSortIndexHelp": "Posição dos links desta entrada na saída da assinatura (página de assinatura e aplicativos cliente). Valores menores vêm primeiro; valores iguais mantêm a ordem de criação. Não afeta a lista de entradas do painel.",
+         "excludeFromSub": "Excluir das assinaturas",
+         "excludeFromSubHelp": "Oculta os links deste inbound na saída de assinatura, mantendo o inbound habilitado e operacional.",
+@@ -1574,6 +1575,8 @@
+       "ipLimitAllowlist": "Lista de permissões do limite de IP",
+       "ipLimitAllowlistDesc": "Endereços e redes que o limite de IP nunca conta nem bane, para que um endereço compartilhado de escritório ou campus não esgote o limite de um cliente. IPs/CIDRs separados por vírgula.",
+       "subBalancers": {
++        "emptyDraft": "Sem membros, o balanceador será salvo desativado.",
++        "subscriptionHint": "Sem entradas locais, todos os clientes ativos recebem os nós e as credenciais. Ao selecionar entradas locais, apenas os clientes delas recebem o perfil.",
+         "menu": "Balanceadores de assinatura",
+         "title": "Balanceador de assinatura",
+         "add": "Adicionar balanceador",
+@@ -1595,7 +1598,7 @@
+         "empty": "Ainda não há balanceadores",
+         "deleteConfirm": "Excluir este balanceador?",
+         "errRemarkRequired": "A descrição é obrigatória",
+-        "errInboundsRequired": "Selecione ao menos um inbound",
++        "errInboundsRequired": "Selecione uma entrada ou assinatura",
+         "errSortOrder": "A ordem deve ser um inteiro ≥ 1",
+         "errWeightPositive": "Os pesos devem ser maiores que 0",
+         "toasts": {
+diff --git a/internal/web/translation/ru-RU.json b/internal/web/translation/ru-RU.json
+index 8ab6ca7..6010704 100644
+--- a/internal/web/translation/ru-RU.json
++++ b/internal/web/translation/ru-RU.json
+@@ -720,6 +720,7 @@
+         "shareAddr": "Пользовательский адрес для ссылок",
+         "shareAddrHelp": "Используется только когда стратегия адреса для ссылок — пользовательская. Укажите хост или IP без схемы и порта.",
+         "subSortIndex": "Порядок в подписке",
++        "jsonDescription": "Описание в JSON",
+         "subSortIndexHelp": "Позиция ссылок этого входящего в выдаче подписки (страница подписки и клиентские приложения). Меньшие значения идут первыми; при равных значениях сохраняется порядок создания. Не влияет на список входящих в панели.",
+         "excludeFromSub": "Исключить из подписок",
+         "excludeFromSubHelp": "Скрывает ссылки этого inbound из вывода подписки, оставляя inbound включённым и рабочим.",
+@@ -1574,10 +1575,12 @@
+       "ipLimitAllowlist": "Доверенные адреса для лимита",
+       "ipLimitAllowlistDesc": "Адреса и подсети, которые лимит не считает и не банит: общий офисный или студенческий адрес не израсходует лимит клиента. Через запятую, адрес или подсеть.",
+       "subBalancers": {
++        "emptyDraft": "Без участников балансировщик сохранится выключенным.",
++        "subscriptionHint": "Профиль из одних подписок получат все действующие клиенты вместе с ключами узлов. Если добавить локальные инбаунды, профиль получат только их клиенты.",
+         "menu": "Балансировщики подписки",
+         "title": "Балансировщик подписки",
+         "add": "Добавить балансировщик",
+-        "desc": "Каждый включённый балансировщик добавляется в JSON-подписку как отдельный профиль, автоматически выбирающий лучший из эндпоинтов выбранных инбаундов (routing.balancers + burstObservatory в клиентском конфиге).",
++        "desc": "В поле «Инбаунды» выберите свои серверы или целые подписки со значком облака. Клиент получит отдельный JSON-профиль и сам выберет узел по заданной стратегии.",
+         "remark": "Примечание",
+         "remarkPlaceholder": "Авто · самый быстрый",
+         "strategy": "Стратегия",
+@@ -1595,7 +1598,7 @@
+         "empty": "Балансировщиков пока нет",
+         "deleteConfirm": "Удалить этот балансировщик?",
+         "errRemarkRequired": "Укажите примечание",
+-        "errInboundsRequired": "Выберите хотя бы один инбаунд",
++        "errInboundsRequired": "Выберите инбаунд или подписку",
+         "errSortOrder": "Порядок — целое число ≥ 1",
+         "errWeightPositive": "Веса должны быть больше 0",
+         "toasts": {
+diff --git a/internal/web/translation/sk-SK.json b/internal/web/translation/sk-SK.json
+index 4d7a7cd..751ef1f 100644
+--- a/internal/web/translation/sk-SK.json
++++ b/internal/web/translation/sk-SK.json
+@@ -720,6 +720,7 @@
+         "shareAddr": "Vlastná adresa pre odkazy",
+         "shareAddrHelp": "Použije sa iba pri voľbe Vlastné. Zadajte názov hostiteľa alebo IP bez protokolu a portu.",
+         "subSortIndex": "Poradie v odbere konfigurácií",
++        "jsonDescription": "Popis v JSON",
+         "subSortIndexHelp": "Poradie odkazov tohto vstupu v odbere (klientska stránka a aplikácie). Nižšie hodnoty sa zobrazia skôr. Pri rovnakých hodnotách sa zachová poradie vytvorenia. Zoznam vstupov v paneli sa nemení.",
+         "excludeFromSub": "Vynechať z odberu konfigurácií",
+         "excludeFromSubHelp": "Skryť odkazy tohto vstupu v odbere konfigurácií. Vstup zostane zapnutý a funkčný.",
+@@ -1695,6 +1696,8 @@
+       "ipLimitAllowlist": "Výnimky z limitu IP adries",
+       "ipLimitAllowlistDesc": "Adresy a siete, ktoré sa nikdy nezapočítajú do limitu IP ani nezablokujú. Spoločná adresa kancelárie alebo školy tak nevyčerpá limit klienta. Zadajte IP alebo CIDR oddelené čiarkou.",
+       "subBalancers": {
++        "emptyDraft": "Bez členov sa vyvažovač uloží ako vypnutý.",
++        "subscriptionHint": "Bez miestnych vstupov dostanú uzly a prihlasovacie údaje všetci aktívni klienti. Pri výbere miestnych vstupov dostanú profil len ich klienti.",
+         "menu": "Vyvažovanie v odbere",
+         "title": "Vyvažovanie odberu konfigurácií",
+         "add": "Pridať vyvažovanie",
+@@ -1716,7 +1719,7 @@
+         "empty": "Zatiaľ nie je pridané žiadne vyvažovanie",
+         "deleteConfirm": "Odstrániť toto vyvažovanie?",
+         "errRemarkRequired": "Zadajte názov",
+-        "errInboundsRequired": "Vyberte aspoň jeden vstup",
++        "errInboundsRequired": "Vyberte vstup alebo odber",
+         "errSortOrder": "Poradie musí byť celé číslo ≥ 1",
+         "errWeightPositive": "Váhy musia byť väčšie ako 0",
+         "toasts": {
+diff --git a/internal/web/translation/tr-TR.json b/internal/web/translation/tr-TR.json
+index 0248225..01c11ea 100644
+--- a/internal/web/translation/tr-TR.json
++++ b/internal/web/translation/tr-TR.json
+@@ -667,6 +667,7 @@
+         "shareAddr": "Özel paylaşım adresi",
+         "shareAddrHelp": "Yalnızca paylaşım adresi stratejisi Özel olduğunda kullanılır. Şema veya port olmadan bir ana makine ya da IP girin.",
+         "subSortIndex": "Abonelikte sıralama",
++        "jsonDescription": "JSON açıklaması",
+         "subSortIndexHelp": "Bu gelen bağlantının linklerinin abonelik çıktısındaki (abonelik sayfası ve istemci uygulamaları) konumu. Küçük değerler önce gelir; eşit değerlerde oluşturulma sırası korunur. Paneldeki gelen bağlantı listesini etkilemez.",
+         "excludeFromSub": "Aboneliklerden hariç tut",
+         "excludeFromSubHelp": "Bu inbound bağlantılarını abonelik çıktısından gizler; inbound etkin ve çalışır durumda kalır.",
+@@ -1574,6 +1575,8 @@
+       "ipLimitAllowlist": "IP limiti izin listesi",
+       "ipLimitAllowlistDesc": "IP limitinin asla saymadığı ve engellemediği adresler ve ağlar; böylece ortak bir ofis veya kampüs adresi kullanıcının limitini tüketmez. IP'ler/CIDR'ler (virgülle ayrılmış).",
+       "subBalancers": {
++        "emptyDraft": "Üye yoksa dengeleyici devre dışı olarak kaydedilir.",
++        "subscriptionHint": "Yerel giriş seçilmezse tüm aktif istemciler düğümleri ve kimlik bilgilerini alır. Yerel giriş seçilirse profili yalnızca o girişlerin istemcileri alır.",
+         "menu": "Abonelik dengeleyicileri",
+         "title": "Abonelik dengeleyici",
+         "add": "Dengeleyici ekle",
+@@ -1595,7 +1598,7 @@
+         "empty": "Henüz dengeleyici yok",
+         "deleteConfirm": "Bu dengeleyici silinsin mi?",
+         "errRemarkRequired": "Açıklama zorunludur",
+-        "errInboundsRequired": "En az bir inbound seçin",
++        "errInboundsRequired": "Giriş veya abonelik seçin",
+         "errSortOrder": "Sıra 1 veya daha büyük bir tam sayı olmalı",
+         "errWeightPositive": "Ağırlıklar 0’dan büyük olmalıdır",
+         "toasts": {
+diff --git a/internal/web/translation/uk-UA.json b/internal/web/translation/uk-UA.json
+index f21d413..c6e44ec 100644
+--- a/internal/web/translation/uk-UA.json
++++ b/internal/web/translation/uk-UA.json
+@@ -667,6 +667,7 @@
+         "shareAddr": "Користувацька адреса поширення",
+         "shareAddrHelp": "Використовується лише коли стратегія адреси поширення — користувацька. Введіть хост або IP без схеми та порту.",
+         "subSortIndex": "Порядок у підписці",
++        "jsonDescription": "Опис у JSON",
+         "subSortIndexHelp": "Позиція посилань цього вхідного у виводі підписки (сторінка підписки та клієнтські застосунки). Менші значення йдуть першими; за однакових значень зберігається порядок створення. Не впливає на список вхідних у панелі.",
+         "excludeFromSub": "Виключити з підписок",
+         "excludeFromSubHelp": "Приховує посилання цього inbound у виводі підписки, залишаючи inbound увімкненим і робочим.",
+@@ -1574,6 +1575,8 @@
+       "ipLimitAllowlist": "Довірені адреси для ліміту",
+       "ipLimitAllowlistDesc": "Адреси та підмережі, які ліміт не рахує і не банить: спільна офісна чи студентська адреса не витратить ліміт клієнта. Через кому, адреса або підмережа.",
+       "subBalancers": {
++        "emptyDraft": "Без учасників балансувальник збережеться вимкненим.",
++        "subscriptionHint": "Без локальних входів усі активні клієнти отримають вузли та їхні ключі. Якщо вибрати локальні входи, профіль отримають лише їхні клієнти.",
+         "menu": "Балансувальники підписки",
+         "title": "Балансувальник підписки",
+         "add": "Додати балансувальник",
+@@ -1595,7 +1598,7 @@
+         "empty": "Балансувальників ще немає",
+         "deleteConfirm": "Видалити цей балансувальник?",
+         "errRemarkRequired": "Вкажіть примітку",
+-        "errInboundsRequired": "Виберіть хоча б один інбаунд",
++        "errInboundsRequired": "Виберіть вхід або підписку",
+         "errSortOrder": "Порядок — ціле число ≥ 1",
+         "errWeightPositive": "Ваги повинні бути більшими за 0",
+         "toasts": {
+diff --git a/internal/web/translation/vi-VN.json b/internal/web/translation/vi-VN.json
+index 5745071..c97df13 100644
+--- a/internal/web/translation/vi-VN.json
++++ b/internal/web/translation/vi-VN.json
+@@ -718,6 +718,7 @@
+         "shareAddr": "Địa chỉ chia sẻ tùy chỉnh",
+         "shareAddrHelp": "Chỉ dùng khi chiến lược địa chỉ chia sẻ là Tùy chỉnh. Nhập host hoặc IP không kèm giao thức hoặc cổng.",
+         "subSortIndex": "Thứ tự trong gói đăng ký",
++        "jsonDescription": "Mô tả JSON",
+         "subSortIndexHelp": "Vị trí liên kết của inbound này trong nội dung gói đăng ký (trang đăng ký và ứng dụng khách). Giá trị nhỏ hơn xếp trước; giá trị bằng nhau giữ thứ tự tạo. Không ảnh hưởng đến danh sách inbound trong bảng điều khiển.",
+         "excludeFromSub": "Loại khỏi subscription",
+         "excludeFromSubHelp": "Ẩn liên kết inbound này khỏi đầu ra subscription nhưng vẫn giữ inbound được bật và hoạt động.",
+@@ -1574,6 +1575,8 @@
+       "ipLimitAllowlist": "Danh sách cho phép của giới hạn IP",
+       "ipLimitAllowlistDesc": "Các địa chỉ và mạng mà giới hạn IP không bao giờ tính và không bao giờ chặn, để một địa chỉ dùng chung của văn phòng hoặc trường học không dùng hết giới hạn của người dùng. IPs/CIDRs cách nhau bằng dấu phẩy.",
+       "subBalancers": {
++        "emptyDraft": "Bộ cân bằng không có thành viên sẽ được lưu ở trạng thái tắt.",
++        "subscriptionHint": "Nếu không chọn kết nối đến cục bộ, mọi máy khách đang hoạt động đều nhận được các nút và thông tin xác thực. Nếu có chọn, chỉ các máy khách tương ứng nhận được hồ sơ.",
+         "menu": "Bộ cân bằng đăng ký",
+         "title": "Bộ cân bằng đăng ký",
+         "add": "Thêm bộ cân bằng",
+@@ -1595,7 +1598,7 @@
+         "empty": "Chưa có bộ cân bằng nào",
+         "deleteConfirm": "Xóa bộ cân bằng này?",
+         "errRemarkRequired": "Cần nhập ghi chú",
+-        "errInboundsRequired": "Chọn ít nhất một inbound",
++        "errInboundsRequired": "Chọn kết nối đến hoặc đăng ký",
+         "errSortOrder": "Thứ tự phải là số nguyên ≥ 1",
+         "errWeightPositive": "Trọng số phải lớn hơn 0",
+         "toasts": {
+diff --git a/internal/web/translation/zh-CN.json b/internal/web/translation/zh-CN.json
+index 0ef6028..e33152d 100644
+--- a/internal/web/translation/zh-CN.json
++++ b/internal/web/translation/zh-CN.json
+@@ -717,6 +717,7 @@
+         "shareAddr": "自定义分享地址",
+         "shareAddrHelp": "仅在分享地址策略为自定义时使用。填写不带协议和端口的域名或 IP。",
+         "subSortIndex": "订阅排序",
++        "jsonDescription": "JSON 描述",
+         "subSortIndexHelp": "此入站的链接在订阅输出（订阅页面和客户端应用）中的位置。数值越小越靠前；数值相同时保持创建顺序。不影响面板中的入站列表。",
+         "excludeFromSub": "从订阅中排除",
+         "excludeFromSubHelp": "从订阅输出中隐藏此入站的链接，同时保持入站启用并继续工作。",
+@@ -1574,6 +1575,8 @@
+       "ipLimitAllowlist": "IP 限制白名单",
+       "ipLimitAllowlistDesc": "IP 限制永远不会计入也不会封禁的地址和网段，避免办公室或校园的共享地址耗尽客户端的限额。IP/CIDR(逗号分隔)。",
+       "subBalancers": {
++        "emptyDraft": "没有成员时，负载均衡器将以禁用状态保存。",
++        "subscriptionHint": "未选择本地入站时，所有有效客户端都会收到节点及其凭据。选择本地入站后，只有对应的客户端会收到此配置。",
+         "menu": "订阅均衡器",
+         "title": "订阅均衡器",
+         "add": "添加均衡器",
+@@ -1595,7 +1598,7 @@
+         "empty": "暂无均衡器",
+         "deleteConfirm": "确定删除此均衡器？",
+         "errRemarkRequired": "请填写备注",
+-        "errInboundsRequired": "请至少选择一个入站",
++        "errInboundsRequired": "请选择入站或订阅",
+         "errSortOrder": "顺序必须为不小于 1 的整数",
+         "errWeightPositive": "权重必须大于 0",
+         "toasts": {
+diff --git a/internal/web/translation/zh-TW.json b/internal/web/translation/zh-TW.json
+index e77b37a..ae2d107 100644
+--- a/internal/web/translation/zh-TW.json
++++ b/internal/web/translation/zh-TW.json
+@@ -718,6 +718,7 @@
+         "shareAddr": "自訂分享地址",
+         "shareAddrHelp": "僅在分享地址策略為自訂時使用。填寫不帶協定和連接埠的網域或 IP。",
+         "subSortIndex": "訂閱排序",
++        "jsonDescription": "JSON 說明",
+         "subSortIndexHelp": "此入站的連結在訂閱輸出（訂閱頁面和客戶端應用）中的位置。數值越小越靠前；數值相同時保持建立順序。不影響面板中的入站清單。",
+         "excludeFromSub": "從訂閱中排除",
+         "excludeFromSubHelp": "從訂閱輸出中隱藏此入站的連結，同時保持入站啟用並繼續運作。",
+@@ -1574,6 +1575,8 @@
+       "ipLimitAllowlist": "IP 限制白名單",
+       "ipLimitAllowlistDesc": "IP 限制永遠不會計入也不會封鎖的位址與網段，避免辦公室或校園的共用位址耗盡客戶端的額度。IP/CIDR(逗號分隔)。",
+       "subBalancers": {
++        "emptyDraft": "沒有成員時，負載平衡器將以停用狀態儲存。",
++        "subscriptionHint": "未選取本機入站時，所有有效用戶端都會收到節點及其憑證。選取本機入站後，只有對應的用戶端會收到此設定。",
+         "menu": "訂閱平衡器",
+         "title": "訂閱平衡器",
+         "add": "新增平衡器",
+@@ -1595,7 +1598,7 @@
+         "empty": "尚無平衡器",
+         "deleteConfirm": "確定刪除此平衡器？",
+         "errRemarkRequired": "請填寫備註",
+-        "errInboundsRequired": "請至少選擇一個入站",
++        "errInboundsRequired": "請選擇入站或訂閱",
+         "errSortOrder": "順序必須為不小於 1 的整數",
+         "errWeightPositive": "權重必須大於 0",
+         "toasts": {
